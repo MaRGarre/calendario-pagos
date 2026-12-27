@@ -47,16 +47,19 @@ header h1 b{font-size:22px;margin-right:6px;display:inline-block;animation:float
 .chip.k.on{background:var(--acc);color:#fff}
 
 /* calendario */
-.cal{background:var(--card);border-radius:22px;padding:24px 10px 14px;box-shadow:0 8px 30px #0005;position:relative;perspective:1100px;margin-top:14px;touch-action:pan-y}
+.cal{background:var(--card);border-radius:22px;padding:24px 10px 14px;box-shadow:0 8px 30px #0005;position:relative;margin-top:14px;touch-action:pan-y}
 .cal::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,#7c6cf0,#5b8def)}
 .rings{position:absolute;top:-9px;left:0;right:0;display:flex;justify-content:space-around;padding:0 20px;z-index:3;pointer-events:none}
 .rings i{width:9px;height:26px;border-radius:6px;background:linear-gradient(90deg,#7a7a86,#f1f1f6 45%,#6f6f7b);box-shadow:0 3px 5px #000a}
-.flipwrap{position:absolute;left:0;right:0;top:14px;bottom:0;box-sizing:border-box;background:var(--card);border-radius:0 0 22px 22px;transform-origin:50% 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;z-index:2}
-.flipwrap.up{z-index:2;animation:flipUp .7s cubic-bezier(.55,0,.85,.45) forwards;box-shadow:0 18px 28px #000a}
+.flipwrap{position:absolute;left:0;right:0;top:14px;bottom:0;box-sizing:border-box;background:var(--card);border-radius:0 0 22px 22px;transform-origin:0 0;pointer-events:none;z-index:2}
+/* el folio se arranca: borde superior rasgado y se va arrastrado hacia abajo a la derecha */
+.flipwrap.up,.flipwrap.down{clip-path:polygon(0 5px,4.2% 0,8.3% 5px,12.5% 0,16.7% 5px,20.8% 0,25% 5px,29.2% 0,33.3% 5px,37.5% 0,41.7% 5px,45.8% 0,50% 5px,54.2% 0,58.3% 5px,62.5% 0,66.7% 5px,70.8% 0,75% 5px,79.2% 0,83.3% 5px,87.5% 0,91.7% 5px,95.8% 0,100% 5px,100% 100%,0 100%)}
+.flipwrap.up{animation:tearOff .85s cubic-bezier(.45,0,.75,.6) forwards}
 .flipwrap.still{z-index:1}
-.flipwrap.down{z-index:2;animation:flipDown .7s cubic-bezier(.15,.55,.45,1) forwards;box-shadow:0 18px 28px #000a}
-@keyframes flipUp{0%{transform:rotateX(0);filter:brightness(1)}100%{transform:rotateX(-118deg);filter:brightness(.5)}}
-@keyframes flipDown{0%{transform:rotateX(-118deg);filter:brightness(.5)}100%{transform:rotateX(0);filter:brightness(1)}}
+.flipwrap.down{animation:tearIn .85s cubic-bezier(.25,.4,.5,1) forwards}
+@keyframes tearOff{0%{transform:none;opacity:1}16%{transform:translate(7px,-6px) rotate(-1.4deg);opacity:1}78%{opacity:1}100%{transform:translate(112%,72%) rotate(24deg);opacity:0}}
+@keyframes tearIn{0%{transform:translate(112%,72%) rotate(24deg);opacity:0}22%{opacity:1}84%{transform:translate(7px,-6px) rotate(-1.4deg);opacity:1}100%{transform:none;opacity:1}}
+html,body{overflow-x:hidden}
 .cal .top{display:flex;align-items:center;justify-content:space-between;padding:0 6px 10px}
 .cal .top b{font-size:18px}
 .cal .top button{background:none;border:0;color:#fff;font-size:24px;width:40px;height:40px;border-radius:12px}
@@ -527,7 +530,7 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(tab!==b.da
 function shift(n){cur.setMonth(cur.getMonth()+n);selDay=null;fx=true;render()}
 $('prev2').onclick=()=>shift(-1);
 $('next2').onclick=()=>shift(1);
-// calendario de anillas: el folio se pasa hacia arriba (mes siguiente) o cae desde arriba (mes anterior)
+// calendario de anillas: mes siguiente = se arranca el folio y se va abajo a la derecha; mes anterior = la animación inversa
 function flipMonth(n){
   const cal=$('cal'),page=$('page');
   if(REDUCED){shift(n);return}
@@ -551,7 +554,7 @@ function flipMonth(n){
     const w=make(clean(page.cloneNode(true)),'down');
     w.addEventListener('animationend',()=>{w.remove();under.remove();cal._busy=false});
   }
-  setTimeout(()=>{cal.querySelectorAll('.flipwrap').forEach(x=>x.remove());cal._busy=false},1200);
+  setTimeout(()=>{cal.querySelectorAll('.flipwrap').forEach(x=>x.remove());cal._busy=false},1400);
 }
 $('prev').onclick=()=>flipMonth(-1);
 $('next').onclick=()=>flipMonth(1);
