@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0e0e10">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<title>Mi calendario de pagos</title>
+<title>CashManager</title>
 <style>
 :root{--bg:#0e0e10;--card:#17171a;--card2:#1f1f24;--txt:#f2f2f5;--mut:#8a8a96;--red:#ff5a5f;--green:#34c759;--redbg:#e5484d;--greenbg:#22a559;--acc:#7c6cf0;--cb:#4da3ff;--rv:#b388ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -16,7 +16,8 @@ button{font-family:inherit;transition:transform .15s ease,background .2s,opacity
 button:active{transform:scale(.95)}
 header{display:flex;align-items:center;gap:10px;padding:6px 2px}
 header h1{font-size:18px;margin:0;flex:1}
-header h1 b{font-size:22px;margin-right:6px;display:inline-block;animation:float 3.5s ease-in-out infinite}
+header h1{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.3px}
+header h1 .logo{width:58px;height:58px;margin:-12px -12px;clip-path:circle(32%);animation:float 3.5s ease-in-out infinite}
 .ib{background:var(--card2);border:0;color:#fff;width:38px;height:38px;border-radius:12px;font-size:20px}
 
 /* vistas */
@@ -227,7 +228,7 @@ input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px 
 <body>
 <header>
   <button class="ib" id="bMenu" title="Copia de seguridad">⋯</button>
-  <h1><b>💶</b>Mis finanzas</h1>
+  <h1><img class="logo" src="icon-192.png" alt="">CashManager</h1>
 </header>
 
 <!-- CALENDARIO -->
@@ -787,6 +788,13 @@ $('file').onchange=e=>{
   };
   r.readAsText(f);
 };
+
+/* ---------- tocar fuera de una ventana la cierra ---------- */
+document.querySelectorAll('.modal').forEach(md=>{
+  let downOnBg=false;
+  md.addEventListener('pointerdown',e=>{downOnBg=e.target===md});
+  md.addEventListener('click',e=>{if(e.target===md&&downOnBg)md.classList.remove('on');downOnBg=false});
+});
 
 /* ---------- añadir sin borrar (fusionar) ---------- */
 $('mrg').onclick=()=>$('file2').click();

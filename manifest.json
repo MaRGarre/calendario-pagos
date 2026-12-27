@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Mi calendario de pagos",
-  "short_name": "Pagos",
+  "name": "CashManager",
+  "short_name": "CashManager",
   "description": "Calendario de pagos fijos y variables",
   "start_url": "./",
   "scope": "./",
