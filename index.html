@@ -47,7 +47,16 @@ header h1 b{font-size:22px;margin-right:6px;display:inline-block;animation:float
 .chip.k.on{background:var(--acc);color:#fff}
 
 /* calendario */
-.cal{background:var(--card);border-radius:22px;padding:14px 10px;box-shadow:0 8px 30px #0005}
+.cal{background:var(--card);border-radius:22px;padding:24px 10px 14px;box-shadow:0 8px 30px #0005;position:relative;perspective:1100px;margin-top:14px;touch-action:pan-y}
+.cal::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,#7c6cf0,#5b8def)}
+.rings{position:absolute;top:-9px;left:0;right:0;display:flex;justify-content:space-around;padding:0 20px;z-index:3;pointer-events:none}
+.rings i{width:9px;height:26px;border-radius:6px;background:linear-gradient(90deg,#7a7a86,#f1f1f6 45%,#6f6f7b);box-shadow:0 3px 5px #000a}
+.flipwrap{position:absolute;left:0;right:0;top:14px;bottom:0;box-sizing:border-box;background:var(--card);border-radius:0 0 22px 22px;transform-origin:50% 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;z-index:2}
+.flipwrap.up{z-index:2;animation:flipUp .7s cubic-bezier(.55,0,.85,.45) forwards;box-shadow:0 18px 28px #000a}
+.flipwrap.still{z-index:1}
+.flipwrap.down{z-index:2;animation:flipDown .7s cubic-bezier(.15,.55,.45,1) forwards;box-shadow:0 18px 28px #000a}
+@keyframes flipUp{0%{transform:rotateX(0);filter:brightness(1)}100%{transform:rotateX(-118deg);filter:brightness(.5)}}
+@keyframes flipDown{0%{transform:rotateX(-118deg);filter:brightness(.5)}100%{transform:rotateX(0);filter:brightness(1)}}
 .cal .top{display:flex;align-items:center;justify-content:space-between;padding:0 6px 10px}
 .cal .top b{font-size:18px}
 .cal .top button{background:none;border:0;color:#fff;font-size:24px;width:40px;height:40px;border-radius:12px}
@@ -161,6 +170,10 @@ nav button.on span{transform:translateY(-2px) scale(1.15)}
 .fab{position:fixed;right:max(18px,calc(50% - 242px));bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,#8b7cf6,#5b8def);color:#fff;font-size:32px;line-height:1;box-shadow:0 8px 24px #5b4fd866,0 0 0 0 #7c6cf066;z-index:4;animation:pulse 2.8s infinite;transition:transform .3s cubic-bezier(.3,1.6,.5,1),opacity .25s}
 .fab:active{transform:scale(.88) rotate(90deg)}
 .fab.hide{opacity:0;pointer-events:none;transform:scale(.4)}
+.mic{position:fixed;right:max(26px,calc(50% - 234px));bottom:calc(166px + env(safe-area-inset-bottom));width:42px;height:42px;border-radius:50%;border:1px solid #ffffff1a;background:#25252bee;color:#fff;font-size:20px;line-height:1;z-index:4;box-shadow:0 6px 18px #0008;transition:transform .3s cubic-bezier(.3,1.6,.5,1),opacity .25s,background .3s}
+.mic.hide{opacity:0;pointer-events:none;transform:scale(.4)}
+.mic.on{background:#e5484d;animation:rec 1.1s infinite}
+@keyframes rec{0%{box-shadow:0 0 0 0 #ff5a5f88}100%{box-shadow:0 0 0 18px #ff5a5f00}}
 
 /* ventanas */
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:8;visibility:hidden;opacity:0;transition:opacity .25s,visibility .25s}
@@ -212,9 +225,12 @@ input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px 
   <div id="bankSeg"></div>
   <div id="flowSeg"></div>
   <div class="chips" id="chips"></div>
-  <div class="cal">
-    <div class="top"><button id="prev">‹</button><b id="mes"></b><button id="next">›</button></div>
-    <div class="grid" id="grid"></div>
+  <div class="cal" id="cal">
+    <div class="rings"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="page" id="page">
+      <div class="top"><button id="prev">‹</button><b id="mes"></b><button id="next">›</button></div>
+      <div class="grid" id="grid"></div>
+    </div>
   </div>
   <h2><span id="lh">Próximos</span><button class="h2b" id="lt">Ver todo el mes</button></h2>
   <div class="list" id="list"></div>
@@ -239,6 +255,7 @@ input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px 
   <button data-t="res"><span>📊</span>Resumen</button>
   <button data-t="deu"><span>🤝</span>Deudas</button>
 </nav>
+<button class="mic" id="mic" aria-label="Añadir con la voz">🎤</button>
 <button class="fab" id="add" aria-label="Añadir">+</button>
 
 <!-- AÑADIR / EDITAR MOVIMIENTO -->
@@ -503,12 +520,46 @@ function render(){
   $('nav').querySelector('.ind').style.setProperty('--i',idx);
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   $('add').classList.toggle('hide',tab==='res');
+  $('mic').classList.toggle('hide',tab!=='cal');
   if(tab==='cal')renderCal();else if(tab==='res')renderRes();else renderDeu();
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(tab!==b.dataset.t){tab=b.dataset.t;fx=true;render();window.scrollTo({top:0,behavior:'smooth'})}});
 function shift(n){cur.setMonth(cur.getMonth()+n);selDay=null;fx=true;render()}
-$('prev').onclick=$('prev2').onclick=()=>shift(-1);
-$('next').onclick=$('next2').onclick=()=>shift(1);
+$('prev2').onclick=()=>shift(-1);
+$('next2').onclick=()=>shift(1);
+// calendario de anillas: el folio se pasa hacia arriba (mes siguiente) o cae desde arriba (mes anterior)
+function flipMonth(n){
+  const cal=$('cal'),page=$('page');
+  if(REDUCED){shift(n);return}
+  if(cal._busy)return;
+  cal._busy=true;
+  const clean=node=>{node.removeAttribute('id');node.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+    node.querySelectorAll('.pop,.slide').forEach(e=>e.classList.remove('pop','slide'));return node};
+  const make=(node,cls)=>{
+    const w=document.createElement('div');w.className='flipwrap '+cls;
+    w.style.padding=(page.offsetTop-14)+'px 10px 14px';
+    w.appendChild(node);cal.appendChild(w);return w;
+  };
+  const old=clean(page.cloneNode(true));
+  shift(n);
+  const done=[];
+  if(n>0){
+    const w=make(old,'up');done.push(w);
+    w.addEventListener('animationend',()=>{w.remove();cal._busy=false});
+  }else{
+    const under=make(old,'still');
+    const w=make(clean(page.cloneNode(true)),'down');
+    w.addEventListener('animationend',()=>{w.remove();under.remove();cal._busy=false});
+  }
+  setTimeout(()=>{cal.querySelectorAll('.flipwrap').forEach(x=>x.remove());cal._busy=false},1200);
+}
+$('prev').onclick=()=>flipMonth(-1);
+$('next').onclick=()=>flipMonth(1);
+(()=>{let x0=null,y0=null;const c=$('cal');
+  c.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  c.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)flipMonth(dx<0?1:-1)},{passive:true});
+})();
 $('add').onclick=()=>{tab==='deu'?openDebt():openForm()};
 
 seg($('bankSeg'),[['a','Todas'],['c','Cajamar',BANKS.c.col],['r','Revolut',BANKS.r.col],['e','Efectivo',BANKS.e.col]],v=>{bf=v;selDay=null;fx=true;renderCal()});
@@ -661,6 +712,93 @@ $('file').onchange=e=>{
     e.target.value='';
   };
   r.readAsText(f);
+};
+
+/* ---------- añadir con la voz ---------- */
+const NU={dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciséis:16,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiún:21,veintidós:22,veintidos:22,veintitrés:23,veintitres:23,veinticuatro:24,veinticinco:25,veintiséis:26,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29};
+const ND={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
+const NH={cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900};
+function numWords(s){
+  s=s.replace(/\b(un|uno|una) euros?\b/g,'1 euro');
+  const t=s.split(/\s+/),out=[];let i=0;
+  const isN=w=>(w in NU)||(w in ND)||(w in NH);
+  while(i<t.length){
+    if(isN(t[i])||t[i]==='mil'){
+      let v=0,cur=0,j=i;
+      while(j<t.length){
+        const x=t[j];
+        if(x in NH)cur+=NH[x];
+        else if(x in ND)cur+=ND[x];
+        else if(x==='y'&&cur%100>=30&&cur%10===0&&(t[j+1] in NU)&&NU[t[j+1]]<10){}
+        else if(x in NU)cur+=NU[x];
+        else if(x==='mil'){v+=(cur||1)*1000;cur=0}
+        else break;
+        j++;
+      }
+      out.push(String(v+cur));i=j;
+    }else{out.push(t[i]);i++}
+  }
+  return out.join(' ');
+}
+function parseVoice(raw){
+  let s=' '+raw.toLowerCase().replace(/[¡!¿?.]+(\s|$)/g,' ').replace(/€/g,' € ')+' ';
+  s=s.replace(/\s+/g,' ');
+  s=numWords(s).replace(/(\d{1,3})\.(\d{3})(?!\d)/g,'$1$2');
+  const r={type:'g',bank:localStorage.getItem(KEYB)||'c',amount:null,name:'',date:iso(new Date()),cat:'Otros',icon:'💳'};
+  const am=s.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|euros?)?(?:\s*(?:con|y)\s*(\d{1,2})\s*(?:céntimos|centimos)?)?/);
+  if(am){
+    r.amount=parseFloat(am[1].replace(',','.'));
+    if(am[2]&&!/[.,]/.test(am[1]))r.amount+=parseInt(am[2],10)/100;
+    s=s.replace(am[0],' ');
+  }
+  if(/\b(ingres|cobr|recib|nómina|nomina|vend[íi])/.test(s)||/\bme (han|ha) (dado|pagado|ingresado|transferido)\b/.test(s))r.type='i';
+  if(/efectivo|metálico|metalico/.test(s))r.bank='e';
+  else if(/caja ?mar/.test(s))r.bank='c';
+  else if(/revol[uú]t?/.test(s))r.bank='r';
+  if(/\banteayer\b/.test(s)){const d=new Date();d.setDate(d.getDate()-2);r.date=iso(d)}
+  else if(/\bayer\b/.test(s)){const d=new Date();d.setDate(d.getDate()-1);r.date=iso(d)}
+  s=s.replace(/\b(en|con|por|de|a)\s+(efectivo|metálico|metalico|caja ?mar|revol[uú]t?)\b/g,' ')
+     .replace(/\b(efectivo|metálico|metalico|caja ?mar|revol[uú]t?|hoy|ayer|anteayer)\b/g,' ')
+     .replace(/\b(he|hemos|me han|me ha|he tenido|tengo|apunta|apúntame|apuntame|añade|añádeme|anota|registra|ingresa|un|una|el|la|los|las|gasto|gastos|gastado|gasté|gaste|pagado|pagué|pague|ingreso|ingresos|ingresado|cobrado|cobré|cobre|recibido|dado|pagado|de|en|con|por|a|que|mi|para)\b/g,' ');
+  r.name=s.replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+  const n=r.name;
+  if(/gasolin|diésel|diesel|combustible/.test(n)){r.cat='Transporte';r.icon='⛽'}
+  else if(/peaje|autopista/.test(n)){r.cat='Transporte';r.icon='🛣️'}
+  else if(/parking|aparcamiento|taxi|uber|metro|bus|tren/.test(n)){r.cat='Transporte';r.icon='🚗'}
+  else if(/cena|comida|restaurante|merienda|café|cafe|desayuno|bar\b/.test(n))r.icon='🍔';
+  else if(/super|mercadona|compra/.test(n))r.icon='🛒';
+  if(r.type==='i'){r.cat='Otros';r.icon='💰'}
+  r.name=n?n.charAt(0).toUpperCase()+n.slice(1):(r.type==='i'?'Ingreso':'Gasto');
+  return r;
+}
+function openPrefill(o){
+  openForm();
+  tSel=o.type;setType(o.type);
+  bankSel=o.bank;segSet($('sBank'),o.bank);
+  kindSel='v';segSet($('sKind'),'v');$('ff').value='o';
+  $('fn').value=o.name;$('fa').value=o.amount==null?'':o.amount;$('fd').value=o.date;
+  $('fc').value=o.cat;icoSel=o.icon;drawIcons();
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+$('mic').onclick=()=>{
+  if(!SR){toast('Este navegador no admite voz. Usa Chrome');return}
+  if(rec){rec.stop();return}
+  rec=new SR();rec.lang='es-ES';rec.interimResults=false;rec.maxAlternatives=1;
+  let got=false;
+  rec.onstart=()=>{$('mic').classList.add('on');toast('🎤 Escuchando… di por ejemplo: "30 euros en efectivo, parking"')};
+  rec.onresult=e=>{
+    got=true;const txt=e.results[0][0].transcript;
+    const o=parseVoice(txt);
+    openPrefill(o);
+    toast(o.amount==null?'«'+txt+'» · No he entendido el importe, ponlo tú':'Entendido: «'+txt+'». Revisa y guarda');
+  };
+  rec.onerror=e=>{
+    got=true;
+    toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'Permite el micrófono en Chrome para usar la voz':e.error==='no-speech'?'No te he oído, inténtalo otra vez':'No he podido escuchar ('+e.error+')');
+  };
+  rec.onend=()=>{$('mic').classList.remove('on');rec=null;if(!got)toast('No te he oído, inténtalo otra vez')};
+  try{rec.start()}catch(_){rec=null;toast('No he podido activar el micrófono')}
 };
 
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
