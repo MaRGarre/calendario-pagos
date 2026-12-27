@@ -92,6 +92,12 @@ h2{font-size:16px;margin:20px 2px 10px;color:#cfcfd8;display:flex;justify-conten
 .it .a b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
 .it.g .a b{color:var(--red)}.it.i .a b{color:var(--green)}
 .it .a span{font-size:11px;color:var(--mut)}
+.lg{width:30px;height:30px;object-fit:contain;border-radius:8px;display:block}
+.d.has .lg{width:24px;height:24px;border-radius:6px}
+.webrow{display:flex;gap:10px;align-items:center}
+.webrow input{flex:1}
+.wprev{width:48px;height:48px;border-radius:13px;background:var(--bg);border:1px solid #333;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.wprev .lg{width:32px;height:32px}
 .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;margin-left:6px;vertical-align:middle;font-weight:700}
 .tag.f{background:#7c6cf022;color:#a99dff}.tag.v{background:#ffb34022;color:#ffb340}
 .bk{display:inline-flex;align-items:center;gap:4px}
@@ -285,6 +291,9 @@ input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px 
   <div id="gTo" style="display:none"><label>Entra en</label><div id="sBank2"></div></div>
   <div id="gKind"><label>Tipo</label><div id="sKind"></div></div>
   <div id="gName"><label>Nombre</label><input id="fn" list="names" autocomplete="off" placeholder="Netflix, gasolina, nómina…"><datalist id="names"></datalist></div>
+  <div id="gWeb"><label>Web de la empresa (para el logo)</label>
+    <div class="webrow"><input id="fw" placeholder="spotify.com" autocapitalize="off" autocomplete="off" autocorrect="off" inputmode="url"><div class="wprev" id="wprev"></div></div>
+    <div class="note">Se rellena sola con empresas conocidas. Si en la vista previa sale un globo o algo raro, esa web no tiene logo: borra la web o escribe <b>-</b> para dejar el emoji. Para verlo, el móvil pide el icono a Google (o a DuckDuckGo si falla); solo se envía el nombre de la web.</div></div>
   <label>Importe (€)</label><input id="fa" type="number" inputmode="decimal" step="0.01" min="0">
   <div id="gFreq"><label>Frecuencia</label>
   <select id="ff"><option value="m">Cada mes</option><option value="y">Cada año</option><option value="w">Cada semana</option><option value="o">Una sola vez</option></select></div>
@@ -357,7 +366,35 @@ function normMov(x){
   return{id:String(x.id||Date.now()+Math.random()),type:x.type==='i'?'i':'g',kind:x.kind==='v'?'v':'f',
     bank:['c','r','e'].includes(x.bank)?x.bank:'c',name:String(x.name),amount:x.amount,
     freq:['m','y','w','o'].includes(x.freq)?x.freq:'m',date:x.date,
-    cat:x.cat||'Otros',icon:x.icon||'💳'};
+    cat:x.cat||'Otros',icon:x.icon||'💳',web:typeof x.web==='string'?x.web.slice(0,100):''};
+}
+
+/* ---------- logos de empresas ---------- */
+const LOGO_LIST={'spotify':'spotify.com','netflix':'netflix.com','claude':'claude.ai','chatgpt':'chatgpt.com','openai':'openai.com','revolut':'revolut.com','disney':'disneyplus.com','disney+':'disneyplus.com','prime video':'primevideo.com','amazon':'amazon.es','hbo':'max.com','hbo max':'max.com','movistar':'movistar.es','vodafone':'vodafone.es','orange':'orange.es','mapfre':'mapfre.es','mercadona':'mercadona.es','youtube':'youtube.com','apple':'apple.com','icloud':'icloud.com','google':'google.com','steam':'steampowered.com','playstation':'playstation.com','ps plus':'playstation.com','xbox':'xbox.com','primark':'primark.com','ikea':'ikea.com','aliexpress':'aliexpress.com','wallapop':'wallapop.com','bizum':'bizum.es','glovo':'glovo.com','uber':'uber.com','lidl':'lidl.es','repsol':'repsol.com','github':'github.com','paypal':'paypal.com','twitch':'twitch.tv','crunchyroll':'crunchyroll.com','adobe':'adobe.com','microsoft':'microsoft.com','dropbox':'dropbox.com','decathlon':'decathlon.es','zara':'zara.com','shein':'shein.com','temu':'temu.com','correos':'correos.es','ouigo':'ouigo.com','ryanair':'ryanair.com','booking':'booking.com','airbnb':'airbnb.es','tinder':'tinder.com','linkedin':'linkedin.com','nintendo':'nintendo.com','epic games':'epicgames.com','binance':'binance.com','coinbase':'coinbase.com','myinvestor':'myinvestor.es','indexa':'indexacapital.com','santander':'santander.es','bbva':'bbva.es','caixabank':'caixabank.es'};
+const LOGO_RE=Object.keys(LOGO_LIST).map(k=>[new RegExp('(?:^|[^\\p{L}\\p{N}])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','iu'),LOGO_LIST[k]]);
+const logoFor=name=>{for(const [re,d] of LOGO_RE)if(re.test(name))return d;return ''};
+function cleanDomain(s){
+  s=String(s||'').trim().toLowerCase();
+  if(s==='-')return '-';
+  s=s.replace(/^[a-z]+:\/\//,'').replace(/^www\./,'').split(/[\/?#\s]/)[0];
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s)?s:'';
+}
+const LOGO_SRC=[d=>'https://www.google.com/s2/favicons?domain='+d+'&sz=128',d=>'https://icons.duckduckgo.com/ip3/'+d+'.ico'];
+function logoErr(img){
+  const s=+img.dataset.s+1;
+  if(s<LOGO_SRC.length){img.dataset.s=s;img.src=LOGO_SRC[s](img.dataset.d)}
+  else img.replaceWith(document.createTextNode(img.dataset.e));
+}
+function webOf(p){
+  if(p.cat==='Traspaso')return '';
+  const w=p.web||'';
+  if(w==='-')return '';
+  return w||logoFor(p.name);
+}
+function ic(p){
+  const d=webOf(p);
+  if(!d)return esc(p.icon);
+  return `<img class="lg" alt="" referrerpolicy="no-referrer" data-d="${esc(d)}" data-s="0" data-e="${esc(p.icon)}" src="${LOGO_SRC[0](d)}" onerror="logoErr(this)">`;
 }
 function normDeb(x){
   if(!x||!x.person||typeof x.amount!=='number')return null;
@@ -472,7 +509,7 @@ function renderCal(){
     if(di.length){c.push('has');if(di.some(i=>i.p.type==='g'))c.push('g');if(di.some(i=>i.p.type==='i'))c.push('i');if(fx)c.push('pop')}
     if(td.getFullYear()===y&&td.getMonth()===m&&td.getDate()===d)c.push('today');
     if(selDay===d)c.push('sel');
-    g.insertAdjacentHTML('beforeend',`<div class="${c.join(' ')}" data-d="${d}" style="--k:${d}">${di.length?`<small>${d}</small>${di[0].p.icon}${di.length>1?`<span class="m">+${di.length-1}</span>`:''}`:d}</div>`);
+    g.insertAdjacentHTML('beforeend',`<div class="${c.join(' ')}" data-d="${d}" style="--k:${d}">${di.length?`<small>${d}</small>${ic(di[0].p)}${di.length>1?`<span class="m">+${di.length-1}</span>`:''}`:d}</div>`);
   }
   const tail=(7-(off+n)%7)%7;
   for(let i=1;i<=tail;i++)g.insertAdjacentHTML('beforeend',`<div class="d out">${i}</div>`);
@@ -486,7 +523,7 @@ function renderCal(){
   $('lt').style.display=selDay?'none':'';
   $('list').innerHTML=list.length?list.map((i,k)=>{
     const p=i.p,dt=new Date(y,m,i.d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'});
-    return `<button class="it ${p.type} ${fx?'slide':''}" style="--k:${k}" data-id="${p.id}"><div class="ic">${p.icon}</div><div class="t"><b>${esc(p.name)}<span class="tag ${p.kind}">${KN[p.kind]}</span></b><span>${dt} · <span class="bk ${p.bank}">${BANKS[p.bank].n}</span></span></div><div class="a"><b>${p.type==='g'?'−':'+'}${eur(p.amount)}</b><span>${FN[p.freq]} · ${esc(p.cat)}</span></div></button>`;
+    return `<button class="it ${p.type} ${fx?'slide':''}" style="--k:${k}" data-id="${p.id}"><div class="ic">${ic(p)}</div><div class="t"><b>${esc(p.name)}<span class="tag ${p.kind}">${KN[p.kind]}</span></b><span>${dt} · <span class="bk ${p.bank}">${BANKS[p.bank].n}</span></span></div><div class="a"><b>${p.type==='g'?'−':'+'}${eur(p.amount)}</b><span>${FN[p.freq]} · ${esc(p.cat)}</span></div></button>`;
   }).join(''):`<div class="empty"><b>🫥</b>No hay movimientos aquí.<br>Pulsa + para añadir uno.</div>`;
   document.querySelectorAll('#list .it').forEach(b=>b.onclick=()=>openForm(b.dataset.id));
   fx=false;
@@ -655,7 +692,7 @@ function setType(t){
   tSel=t;segSet($('sType'),t);
   $('fok').className='ok '+(t==='t'?'':t);
   const tr=t==='t';
-  ['gKind','gName','gFreq','gCat','gIco'].forEach(id=>$(id).style.display=tr?'none':'');
+  ['gKind','gName','gWeb','gFreq','gCat','gIco'].forEach(id=>$(id).style.display=tr?'none':'');
   $('gTo').style.display=tr?'':'none';
   $('lBank').textContent=tr?'Sale de':'Cuenta';
   $('lDate').textContent=tr?'Fecha':'Primera fecha';
@@ -666,10 +703,25 @@ function setType(t){
 }
 // al elegir un nombre que ya usaste, rellena el resto con lo último que apuntaste
 function fillNames(){$('names').innerHTML=[...new Set(data.map(p=>p.name))].map(n=>`<option value="${esc(n)}">`).join('')}
+/* logo en el formulario: se rellena solo al escribir el nombre de una empresa conocida */
+let webTouched=false,lastPrev='';
+function prevWeb(){
+  const d=cleanDomain($('fw').value),key=d+'|'+icoSel;
+  if(key===lastPrev)return;lastPrev=key;
+  $('wprev').innerHTML=d&&d!=='-'?ic({web:d,icon:icoSel,name:'',cat:''}):esc(icoSel);
+}
+function autoWeb(){
+  if(webTouched)return;
+  $('fw').value=logoFor($('fn').value);
+  prevWeb();
+}
+$('fw').addEventListener('input',()=>{webTouched=true;prevWeb()});
+$('fn').addEventListener('input',autoWeb);
 $('fn').addEventListener('change',()=>{
   if(editId||tSel==='t')return;
   const p=[...data].reverse().find(x=>x.name.toLowerCase()===$('fn').value.trim().toLowerCase());
   if(!p)return;
+  if(p.web){$('fw').value=p.web;webTouched=true;prevWeb()}
   tSel=p.type;setType(p.type);bankSel=p.bank;segSet($('sBank'),p.bank);
   kindSel=p.kind;segSet($('sKind'),p.kind);$('ff').value=p.freq;$('fc').value=p.cat;icoSel=p.icon;drawIcons();
   if(!$('fa').value)$('fa').value=p.amount;
@@ -680,7 +732,7 @@ function setKind(k,adjust){
 }
 function drawIcons(){
   $('fi').innerHTML=ICONS.map(i=>`<button type="button" class="${i===icoSel?'on':''}" data-i="${i}">${i}</button>`).join('');
-  $('fi').querySelectorAll('button').forEach(b=>b.onclick=()=>{icoSel=b.dataset.i;drawIcons()});
+  $('fi').querySelectorAll('button').forEach(b=>b.onclick=()=>{icoSel=b.dataset.i;drawIcons();prevWeb()});
 }
 function openForm(id){
   editId=id||null;
@@ -695,12 +747,15 @@ function openForm(id){
   segSet($('sKind'),kindSel);
   $('ff').value=p?p.freq:(kindSel==='v'?'o':'m');
   fillNames();
+  lastPrev='';$('fw').value=p?(p.web||''):'';webTouched=!!(p&&p.web);
   $('sType').style.display=p?'none':'';
   if(p)fillCats(p.cat);
   setType(tSel);
   if(p)$('fc').value=p.cat;
   icoSel=p?p.icon:(tSel==='i'?'💼':ICONS[0]);
   drawIcons();
+  if(!webTouched)autoWeb();
+  prevWeb();
   $('fdel').style.display=p?'':'none';
   $('mod').classList.add('on');
 }
@@ -716,7 +771,7 @@ $('fok').onclick=()=>{
     save();$('mod').classList.remove('on');fx=true;render();toast('Traspaso apuntado ✓');return;
   }
   if(!name||isNaN(amount)||amount<0||!date){toast('Rellena nombre, importe y fecha');return}
-  const o={id:editId||String(Date.now()),type:tSel,kind:kindSel,bank:bankSel,name,amount,freq:$('ff').value,date,cat:$('fc').value,icon:icoSel};
+  const o={id:editId||String(Date.now()),type:tSel,kind:kindSel,bank:bankSel,name,amount,freq:$('ff').value,date,cat:$('fc').value,icon:icoSel,web:cleanDomain($('fw').value)};
   if(editId)data=data.map(x=>x.id===editId?o:x);else data.push(o);
   localStorage.setItem(KEYB,bankSel);
   save();$('mod').classList.remove('on');fx=true;render();
@@ -923,6 +978,7 @@ function openPrefill(o){
   kindSel='v';segSet($('sKind'),'v');$('ff').value='o';
   $('fn').value=o.name;$('fa').value=o.amount==null?'':o.amount;$('fd').value=o.date;
   $('fc').value=o.cat;icoSel=o.icon;drawIcons();
+  webTouched=false;autoWeb();
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null;
