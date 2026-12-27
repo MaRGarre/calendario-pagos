@@ -294,7 +294,8 @@ input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px 
   <div id="gWeb"><label>Web de la empresa (para el logo)</label>
     <div class="webrow"><input id="fw" placeholder="spotify.com" autocapitalize="off" autocomplete="off" autocorrect="off" inputmode="url"><div class="wprev" id="wprev"></div></div>
     <div class="note">Se rellena sola con empresas conocidas. Si en la vista previa sale un globo o algo raro, esa web no tiene logo: borra la web o escribe <b>-</b> para dejar el emoji. Para verlo, el móvil pide el icono a Google (o a DuckDuckGo si falla); solo se envía el nombre de la web.</div></div>
-  <label>Importe (€)</label><input id="fa" type="number" inputmode="decimal" step="0.01" min="0">
+  <label>Importe (€) <span id="lEst" style="color:#7c7c88"></span></label><input id="fa" type="number" inputmode="decimal" step="0.01" min="0">
+  <div id="gOver" style="display:none"><label id="lOver">Importe solo de este mes (€)</label><input id="fo" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Vacío = usa el estimado"><div class="note">Cambia solo este mes. El importe de arriba (el estimado) sigue igual para los demás meses.</div></div>
   <div id="gFreq"><label>Frecuencia</label>
   <select id="ff"><option value="m">Cada mes</option><option value="y">Cada año</option><option value="w">Cada semana</option><option value="o">Una sola vez</option></select></div>
   <label id="lDate">Fecha</label><input id="fd" type="date">
@@ -366,7 +367,14 @@ function normMov(x){
   return{id:String(x.id||Date.now()+Math.random()),type:x.type==='i'?'i':'g',kind:x.kind==='v'?'v':'f',
     bank:['c','r','e'].includes(x.bank)?x.bank:'c',name:String(x.name),amount:x.amount,
     freq:['m','y','w','o'].includes(x.freq)?x.freq:'m',date:x.date,
-    cat:x.cat||'Otros',icon:x.icon||'💳',web:typeof x.web==='string'?x.web.slice(0,100):''};
+    cat:x.cat||'Otros',icon:x.icon||'💳',web:typeof x.web==='string'?x.web.slice(0,100):'',
+    over:normOver(x.over)};
+}
+// importes distintos de un mes concreto: { "2026-12": 95.5 }
+function normOver(o){
+  const r={};
+  if(o&&typeof o==='object')for(const k in o)if(/^\d{4}-\d{2}$/.test(k)&&typeof o[k]==='number'&&isFinite(o[k])&&o[k]>=0)r[k]=o[k];
+  return r;
 }
 
 /* ---------- logos de empresas ---------- */
@@ -430,11 +438,15 @@ function items(y,m,o={}){
     if(o.flow&&o.flow!=='t'&&p.type!==o.flow)return;
     if(o.kind&&o.kind!=='t'&&p.kind!==o.kind)return;
     if(o.cat&&o.cat!=='Todo'&&p.cat!==o.cat)return;
-    occ(p,y,m).forEach(d=>r.push({p,d}));
+    const a=amt(p,y,m);
+    occ(p,y,m).forEach(d=>r.push({p,d,a}));
   });
   return r.sort((a,b)=>a.d-b.d);
 }
-const S=(a,t)=>a.filter(i=>i.p.type===t).reduce((s,i)=>s+i.p.amount,0);
+const ymKey=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+// importe de un pago en un mes: el de ese mes si lo cambiaste, si no el estimado
+const amt=(p,y,m)=>{const o=p.over&&p.over[ymKey(y,m)];return typeof o==='number'?o:p.amount};
+const S=(a,t)=>a.filter(i=>i.p.type===t).reduce((s,i)=>s+i.a,0);
 // los traspasos entre cuentas no cuentan en los totales generales (solo en cada cuenta)
 const NT=a=>a.filter(i=>i.p.cat!=='Traspaso');
 const monthName=(d,o)=>d.toLocaleDateString('es-ES',o);
@@ -476,8 +488,8 @@ function renderCal(){
   $('pIng').textContent='↑ Ingresos '+eur(ing);
   $('pGas').textContent='↓ Gastos '+eur(gas);
   const g2=bf==='a'?NT(items(y,m,{bank:bf,flow:'g'})):items(y,m,{bank:bf,flow:'g'});
-  const gf=g2.filter(i=>i.p.kind==='f').reduce((s,i)=>s+i.p.amount,0);
-  const gv=g2.filter(i=>i.p.kind==='v').reduce((s,i)=>s+i.p.amount,0);
+  const gf=g2.filter(i=>i.p.kind==='f').reduce((s,i)=>s+i.a,0);
+  const gv=g2.filter(i=>i.p.kind==='v').reduce((s,i)=>s+i.a,0);
   $('totS').textContent='Gastos fijos '+eur(gf)+' · variables '+eur(gv);
 
   segSet($('bankSeg'),bf);segSet($('flowSeg'),flow);
@@ -523,9 +535,9 @@ function renderCal(){
   $('lt').style.display=selDay?'none':'';
   $('list').innerHTML=list.length?list.map((i,k)=>{
     const p=i.p,dt=new Date(y,m,i.d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'});
-    return `<button class="it ${p.type} ${fx?'slide':''}" style="--k:${k}" data-id="${p.id}"><div class="ic">${ic(p)}</div><div class="t"><b>${esc(p.name)}<span class="tag ${p.kind}">${KN[p.kind]}</span></b><span>${dt} · <span class="bk ${p.bank}">${BANKS[p.bank].n}</span></span></div><div class="a"><b>${p.type==='g'?'−':'+'}${eur(p.amount)}</b><span>${FN[p.freq]} · ${esc(p.cat)}</span></div></button>`;
+    return `<button class="it ${p.type} ${fx?'slide':''}" style="--k:${k}" data-id="${p.id}" data-ym="${ymKey(y,m)}"><div class="ic">${ic(p)}</div><div class="t"><b>${esc(p.name)}<span class="tag ${p.kind}">${KN[p.kind]}</span></b><span>${dt} · <span class="bk ${p.bank}">${BANKS[p.bank].n}</span></span></div><div class="a"><b>${p.type==='g'?'−':'+'}${eur(i.a)}</b><span>${i.a!==p.amount?'Ajustado · est. '+eur(p.amount):FN[p.freq]+' · '+esc(p.cat)}</span></div></button>`;
   }).join(''):`<div class="empty"><b>🫥</b>No hay movimientos aquí.<br>Pulsa + para añadir uno.</div>`;
-  document.querySelectorAll('#list .it').forEach(b=>b.onclick=()=>openForm(b.dataset.id));
+  document.querySelectorAll('#list .it').forEach(b=>b.onclick=()=>openForm(b.dataset.id,b.dataset.ym));
   fx=false;
 }
 
@@ -535,7 +547,7 @@ function netBetween(bank,from,to){
   const a=pd(from);let y=a.getFullYear(),m=a.getMonth(),net=0,guard=0;
   while((y<to.getFullYear()||(y===to.getFullYear()&&m<=to.getMonth()))&&guard++<360){
     data.forEach(p=>{if(p.bank!==bank)return;
-      occ(p,y,m).forEach(d=>{const x=new Date(y,m,d);if(x>a&&x<=to)net+=p.type==='i'?p.amount:-p.amount})});
+      occ(p,y,m).forEach(d=>{const x=new Date(y,m,d);if(x>a&&x<=to){const v=amt(p,y,m);net+=p.type==='i'?v:-v}})});
     m++;if(m>11){m=0;y++}
   }
   return Math.round(net*100)/100;
@@ -574,8 +586,8 @@ function renderRes(){
     <div class="bar"><span>Ingresos</span><div class="tr"><i class="gi" style="width:${v.ing/mx*100}%"></i></div><em>${eur(v.ing)}</em></div>
     <div class="bar"><span>Gastos</span><div class="tr"><i class="ri" style="width:${v.gas/mx*100}%"></i></div><em>${eur(v.gas)}</em></div></div>`};
   const tb=T.ing-T.gas;
-  const gf=NT(all).filter(i=>i.p.type==='g'&&i.p.kind==='f').reduce((s,i)=>s+i.p.amount,0);
-  const gv=NT(all).filter(i=>i.p.type==='g'&&i.p.kind==='v').reduce((s,i)=>s+i.p.amount,0);
+  const gf=NT(all).filter(i=>i.p.type==='g'&&i.p.kind==='f').reduce((s,i)=>s+i.a,0);
+  const gv=NT(all).filter(i=>i.p.type==='g'&&i.p.kind==='v').reduce((s,i)=>s+i.a,0);
   const months=[];
   for(let k=-5;k<=0;k++){const d=new Date(y,m+k,1),a=NT(items(d.getFullYear(),d.getMonth()));months.push({d,ing:S(a,'i'),gas:S(a,'g')})}
   const cmax=Math.max(1,...months.map(x=>Math.max(x.ing,x.gas)));
@@ -734,7 +746,8 @@ function drawIcons(){
   $('fi').innerHTML=ICONS.map(i=>`<button type="button" class="${i===icoSel?'on':''}" data-i="${i}">${i}</button>`).join('');
   $('fi').querySelectorAll('button').forEach(b=>b.onclick=()=>{icoSel=b.dataset.i;drawIcons();prevWeb()});
 }
-function openForm(id){
+let curYm=null;
+function openForm(id,ym){
   editId=id||null;
   const p=id?data.find(x=>x.id===id):null;
   tSel=p?p.type:(flow==='i'?'i':'g');
@@ -756,6 +769,15 @@ function openForm(id){
   drawIcons();
   if(!webTouched)autoWeb();
   prevWeb();
+  // importe solo de este mes (para pagos que se repiten)
+  curYm=(p&&p.freq!=='o'&&ym)?ym:null;
+  $('gOver').style.display=curYm?'':'none';
+  $('lEst').textContent=curYm?'· estimado':'';
+  if(curYm){
+    const [yy,mm]=curYm.split('-').map(Number);
+    $('lOver').textContent='Importe solo de '+monthName(new Date(yy,mm-1,1),{month:'long',year:'numeric'})+' (€)';
+    $('fo').value=p.over&&typeof p.over[curYm]==='number'?p.over[curYm]:'';
+  }else $('fo').value='';
   $('fdel').style.display=p?'':'none';
   $('mod').classList.add('on');
 }
@@ -771,7 +793,13 @@ $('fok').onclick=()=>{
     save();$('mod').classList.remove('on');fx=true;render();toast('Traspaso apuntado ✓');return;
   }
   if(!name||isNaN(amount)||amount<0||!date){toast('Rellena nombre, importe y fecha');return}
-  const o={id:editId||String(Date.now()),type:tSel,kind:kindSel,bank:bankSel,name,amount,freq:$('ff').value,date,cat:$('fc').value,icon:icoSel,web:cleanDomain($('fw').value)};
+  const old=editId?data.find(x=>x.id===editId):null;
+  const over={...((old&&old.over)||{})};
+  if(curYm){
+    const raw=String($('fo').value).replace(',','.').trim(),v=parseFloat(raw);
+    if(raw===''||isNaN(v))delete over[curYm];else if(v>=0)over[curYm]=Math.round(v*100)/100;
+  }
+  const o={id:editId||String(Date.now()),type:tSel,kind:kindSel,bank:bankSel,name,amount,freq:$('ff').value,date,cat:$('fc').value,icon:icoSel,web:cleanDomain($('fw').value),over};
   if(editId)data=data.map(x=>x.id===editId?o:x);else data.push(o);
   localStorage.setItem(KEYB,bankSel);
   save();$('mod').classList.remove('on');fx=true;render();

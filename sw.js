@@ -1,4 +1,4 @@
-const V = 'pagos-v11';
+const V = 'pagos-v12';
 const LOGOS = 'logos-v1';
 const LOGO_HOSTS = ['www.google.com', 'icons.duckduckgo.com'];
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
