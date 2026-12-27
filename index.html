@@ -197,7 +197,9 @@ nav button.on span{transform:translateY(-2px) scale(1.15)}
 .modal.on{visibility:visible;opacity:1}
 .sheet{background:#1c1c20;width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:10px 16px 24px;max-height:92vh;overflow:auto;transform:translateY(60px);transition:transform .4s cubic-bezier(.2,.9,.2,1)}
 .modal.on .sheet{transform:none}
-.sheet::before{content:"";display:block;width:42px;height:4px;border-radius:4px;background:#ffffff30;margin:0 auto 12px}
+.grab{height:34px;margin:-10px -16px 4px;display:flex;justify-content:center;align-items:center;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.grab::after{content:"";width:46px;height:5px;border-radius:5px;background:#ffffff40;transition:background .2s,width .2s}
+.grab:active::after{background:#ffffff80;width:56px}
 .sheet h3{margin:0 0 6px;font-size:18px}
 label{display:block;font-size:12px;color:#9a9aa5;margin:12px 0 4px}
 input,select{width:100%;background:var(--bg);color:#fff;border:1px solid #333;border-radius:12px;padding:12px;font-size:16px;transition:border-color .2s,box-shadow .2s}
@@ -788,6 +790,42 @@ $('file').onchange=e=>{
   };
   r.readAsText(f);
 };
+
+/* ---------- arrastrar hacia abajo la barra gris de una ventana la cierra ---------- */
+document.querySelectorAll('.sheet').forEach(sh=>{
+  const md=sh.parentElement,g=document.createElement('div');
+  g.className='grab';sh.prepend(g);
+  let y0=null,dy=0,t0=0;
+  g.addEventListener('pointerdown',e=>{
+    y0=e.clientY;dy=0;t0=performance.now();
+    try{g.setPointerCapture(e.pointerId)}catch(_){}
+    sh.style.transition='none';
+  });
+  g.addEventListener('pointermove',e=>{
+    if(y0==null)return;
+    dy=Math.max(0,e.clientY-y0);
+    sh.style.transform='translateY('+dy+'px)';
+    md.style.background='rgba(0,0,0,'+(0.73*Math.max(.1,1-dy/420)).toFixed(3)+')'; // solo se aclara el fondo, no la ventana
+  });
+  const end=()=>{
+    if(y0==null)return;
+    const v=dy/Math.max(1,performance.now()-t0);      // velocidad px/ms
+    const cerrar=dy>110||(v>.6&&dy>40);
+    y0=null;
+    sh.style.transition='transform .3s cubic-bezier(.2,.9,.2,1)';
+    md.style.background='';
+    if(cerrar){
+      sh.style.transform='translateY(100%)';
+      md.classList.remove('on');
+      setTimeout(()=>{sh.style.transition='';sh.style.transform=''},420);
+    }else{
+      sh.style.transform='';
+      setTimeout(()=>{sh.style.transition=''},320);
+    }
+  };
+  g.addEventListener('pointerup',end);
+  g.addEventListener('pointercancel',end);
+});
 
 /* ---------- tocar fuera de una ventana la cierra ---------- */
 document.querySelectorAll('.modal').forEach(md=>{
