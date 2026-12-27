@@ -98,6 +98,9 @@ h2{font-size:16px;margin:20px 2px 10px;color:#cfcfd8;display:flex;justify-conten
 .webrow input{flex:1}
 .wprev{width:48px;height:48px;border-radius:13px;background:var(--bg);border:1px solid #333;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
 .wprev .lg{width:32px;height:32px}
+.fh{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 10px;color:#cfcfd8}
+.fh b{font-size:16px}
+.fh span{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;margin-left:6px;vertical-align:middle;font-weight:700}
 .tag.f{background:#7c6cf022;color:#a99dff}.tag.v{background:#ffb34022;color:#ffb340}
 .bk{display:inline-flex;align-items:center;gap:4px}
@@ -257,6 +260,7 @@ input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px 
       <div class="grid" id="grid"></div>
     </div>
   </div>
+  <div id="freeBox"></div>
   <h2><span id="lh">Próximos</span><button class="h2b" id="lt">Ver todo el mes</button></h2>
   <div class="list" id="list"></div>
 </section>
@@ -481,6 +485,9 @@ function renderCal(){
   $('mesL').textContent=monthName(cur,{month:'long'});
   $('mes').textContent=cap(monthName(cur,{month:'long',year:'numeric'}));
   const its=items(y,m,{bank:bf,flow,kind:kf,cat:filt});
+  // los variables mensuales no tienen un día concreto: van en su propio bloque, no en el calendario
+  const isFree=i=>i.p.kind==='v'&&i.p.freq==='m';
+  const freeIts=its.filter(isFree),dayIts=its.filter(i=>!isFree(i));
   const sIts=bf==='a'?NT(its):its;
   const ing=S(sIts,'i'),gas=S(sIts,'g'),bal=ing-gas;
   const tot=$('tot');tot.className='n '+(bal>=0?'pos':'neg');
@@ -516,7 +523,7 @@ function renderCal(){
   for(let i=off-1;i>=0;i--)g.insertAdjacentHTML('beforeend',`<div class="d out">${pn-i}</div>`);
   const td=new Date();
   for(let d=1;d<=n;d++){
-    const di=its.filter(i=>i.d===d);
+    const di=dayIts.filter(i=>i.d===d);
     const c=['d'];
     if(di.length){c.push('has');if(di.some(i=>i.p.type==='g'))c.push('g');if(di.some(i=>i.p.type==='i'))c.push('i');if(fx)c.push('pop')}
     if(td.getFullYear()===y&&td.getMonth()===m&&td.getDate()===d)c.push('today');
@@ -527,9 +534,19 @@ function renderCal(){
   for(let i=1;i<=tail;i++)g.insertAdjacentHTML('beforeend',`<div class="d out">${i}</div>`);
   g.querySelectorAll('.d[data-d]').forEach(e=>e.onclick=()=>{const d=+e.dataset.d;selDay=selDay===d?null:d;fx=false;render()});
 
-  let list=its,title='Próximos';
-  if(selDay){list=its.filter(i=>i.d===selDay);title='Día '+selDay}
-  else{const now=new Date();if(now.getFullYear()===y&&now.getMonth()===m&&!showAll)list=its.filter(i=>i.d>=now.getDate());else title='Todo el mes'}
+  let list=dayIts,title='Próximos';
+  if(selDay){list=dayIts.filter(i=>i.d===selDay);title='Día '+selDay}
+  else{const now=new Date();if(now.getFullYear()===y&&now.getMonth()===m&&!showAll)list=dayIts.filter(i=>i.d>=now.getDate());else title='Todo el mes'}
+
+  // bloque "Variables del mes": entre el calendario y la lista de pagos
+  const fbox=$('freeBox');
+  if(freeIts.length){
+    const net=freeIts.reduce((s,i)=>s+(i.p.type==='i'?i.a:-i.a),0);
+    fbox.innerHTML=`<div class="fh"><b>Variables del mes (${freeIts.length})</b><span class="${net<0?'neg':'pos'}">${sgn(net)}</span></div><div class="list">`+
+      freeIts.map((i,k)=>{const p=i.p;
+        return `<button class="it ${p.type} ${fx?'slide':''}" style="--k:${k}" data-id="${p.id}" data-ym="${ymKey(y,m)}"><div class="ic">${ic(p)}</div><div class="t"><b>${esc(p.name)}<span class="tag ${p.kind}">${KN[p.kind]}</span></b><span>Sin día fijo · <span class="bk ${p.bank}">${BANKS[p.bank].n}</span></span></div><div class="a"><b>${p.type==='g'?'−':'+'}${eur(i.a)}</b><span>${i.a!==p.amount?'Ajustado · est. '+eur(p.amount):'Estimado · '+esc(p.cat)}</span></div></button>`}).join('')+`</div>`;
+    fbox.querySelectorAll('.it').forEach(b=>b.onclick=()=>openForm(b.dataset.id,b.dataset.ym));
+  }else fbox.innerHTML='';
   $('lh').textContent=title+' ('+list.length+')';
   $('lt').classList.toggle('on',showAll);
   $('lt').style.display=selDay?'none':'';
