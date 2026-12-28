@@ -331,10 +331,19 @@ input,select{min-height:48px}
 .more[open]{padding-bottom:14px}
 nav button{font-size:12px;padding:9px 0 7px}
 .fab{right:max(16px,calc(50% - 244px));bottom:calc(94px + env(safe-area-inset-bottom));width:60px;height:60px}
-/* el micrófono pasa a la cabecera (así no tapa el calendario) y el + se esconde al bajar y vuelve al subir */
-header .mic{position:relative;right:auto;bottom:auto;z-index:1;border:0;box-shadow:none;background:var(--card2);color:#fff;font-size:20px}
-header .mic.hide{display:none}
-.fab.away{transform:translateY(130px) scale(.8);opacity:0;pointer-events:none}
+/* el micrófono vuelve a estar encima del +; los dos se apartan al bajar y vuelven al subir */
+.mic{width:46px;height:46px}
+.fab.away,.mic.away{transform:translateY(150px) scale(.8);opacity:0;pointer-events:none}
+/* pagos pendientes (aún sin marcar como pagados) */
+.ck{position:relative;width:30px;height:30px;border-radius:50%;border:2px solid #ffffff4d;display:flex;align-items:center;justify-content:center;flex:none;font-size:17px;font-weight:800;color:#0e0e10;transition:background .25s,border-color .25s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.ck::after{content:"";position:absolute;inset:-10px}
+.ck.on{background:var(--green);border-color:var(--green);transform:scale(1.05)}
+.it.pend{background:#131316;border-style:dashed;border-color:#ffffff22}
+.it.pend .ic{opacity:.7}
+.it.pend .a b{color:var(--mut)}
+.it .late{font-style:normal;color:#ffb340;font-weight:700}
+.d.has.pend{opacity:.6;box-shadow:inset 0 0 0 1px #ffffff3a}
+.it.pend .t b{color:#d6d6de}
 /* resumen y deudas */
 .saldos .sh span{font-size:14px}
 .saldos .sh b{font-size:28px}
@@ -357,19 +366,18 @@ header .mic.hide{display:none}
 <body>
 <header>
   <h1><img class="logo" src="icon-192.png" alt="">CashManager</h1>
-  <button class="ib mic" id="mic" aria-label="Añadir con la voz">🎤</button>
   <button class="ib" id="bMenu" title="Copia de seguridad" aria-label="Menú y copia de seguridad">⋯</button>
 </header>
 
 <!-- CALENDARIO -->
 <section class="view on" id="v-cal">
   <div class="hero">
-    <div class="lbl">Balance de <span id="mesL"></span></div>
+    <div class="lbl">Balance real de <span id="mesL"></span></div>
     <div class="n" id="tot">0,00 €</div>
     <div class="tiles">
       <div class="tile g"><span>↑ Entra</span><b id="pIng"></b></div>
       <div class="tile r"><span>↓ Sale</span><b id="pGas"></b></div>
-      <div class="tile v"><span>⛽ Por gastar</span><b id="pVar"></b></div>
+      <div class="tile v"><span>⏳ Pendiente</span><b id="pVar"></b></div>
     </div>
   </div>
   <div id="bankSeg"></div>
@@ -405,6 +413,7 @@ header .mic.hide{display:none}
   <button data-t="res"><span>📊</span>Resumen</button>
   <button data-t="deu"><span>🤝</span>Deudas</button>
 </nav>
+<button class="mic" id="mic" aria-label="Añadir con la voz">🎤</button>
 <button class="fab" id="add" aria-label="Añadir">+</button>
 
 <!-- AÑADIR / EDITAR MOVIMIENTO -->
@@ -498,7 +507,13 @@ function normMov(x){
     bank:['c','r','e'].includes(x.bank)?x.bank:'c',name:String(x.name),amount:x.amount,
     freq:['m','y','w','o'].includes(x.freq)?x.freq:'m',date:x.date,
     cat:x.cat||'Otros',icon:x.icon||'💳',web:typeof x.web==='string'?x.web.slice(0,100):'',
-    over:normOver(x.over),spent:normSpent(x.spent),months:normMonths(x.months)};
+    over:normOver(x.over),spent:normSpent(x.spent),months:normMonths(x.months),paid:normPaid(x.paid)};
+}
+// pagos marcados como pagados/cobrados: { "2026-12-17": true }  (false = lo desmarcaste)
+function normPaid(o){
+  const r={};
+  if(o&&typeof o==='object')for(const k in o)if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&typeof o[k]==='boolean')r[k]=o[k];
+  return r;
 }
 // gastos reales apuntados contra un tope variable: [{id,d:'YYYY-MM-DD',a,bank}]
 function normSpent(a){
@@ -573,6 +588,13 @@ function occ(p,y,m){
   return out;
 }
 const r2=n=>Math.round(n*100)/100;
+// Balance en tiempo real: un pago solo cuenta cuando lo marcas como pagado.
+// Todo lo anterior a esta fecha (cuando se activó) se da por pagado, salvo que lo desmarques.
+const PAID_BEFORE='2026-12-28';
+const isPaid=(p,ds)=>(p.paid&&ds in p.paid)?p.paid[ds]:ds<PAID_BEFORE;
+// importe que cuenta en los balances: solo si está pagado (lo que queda de un tope ya va a 0)
+const cv=i=>i.paid===false?0:i.a;
+const dstr=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 // un tope variable: gasto, variable y mensual
 const isBudget=p=>p.type==='g'&&p.kind==='v'&&p.freq==='m';
 // estado de un tope en un mes: tope (con ajuste del mes) y lo ya gastado
@@ -598,12 +620,13 @@ function items(y,m,o={}){
       const b=budState(p,y,m);
       // lo que queda del tope NO cuenta en balances ni saldos (a:0): solo cuenta lo que apuntas como pagado
       if(ok(p))ds.forEach(d=>r.push({p,d,a:0,spent:b.spent,budget:b.bud}));
-      b.list.forEach(s=>{const q=spendP(p,s);if(ok(q))r.push({p:q,d:+s.d.slice(8,10),a:s.a})});
+      b.list.forEach(s=>{const q=spendP(p,s);if(ok(q))r.push({p:q,d:+s.d.slice(8,10),a:s.a,paid:true,ds:s.d})});
       return;
     }
     if(!ok(p))return;
     const a=amt(p,y,m);
-    ds.forEach(d=>r.push({p,d,a}));
+    // un ingreso variable mensual (sin día fijo) sigue contando solo, como antes
+    ds.forEach(d=>{const s=dstr(y,m,d);r.push({p,d,a,ds:s,paid:(p.kind==='v'&&p.freq==='m')?true:isPaid(p,s)})});
   });
   return r.sort((a,b)=>a.d-b.d);
 }
@@ -630,7 +653,7 @@ function findBudgets(name,dateStr){
 const ymKey=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
 // importe de un pago en un mes: el de ese mes si lo cambiaste, si no el estimado
 const amt=(p,y,m)=>{const o=p.over&&p.over[ymKey(y,m)];return typeof o==='number'?o:p.amount};
-const S=(a,t)=>a.filter(i=>i.p.type===t).reduce((s,i)=>s+i.a,0);
+const S=(a,t)=>a.filter(i=>i.p.type===t).reduce((s,i)=>s+cv(i),0);
 // los traspasos entre cuentas no cuentan en los totales generales (solo en cada cuenta)
 const NT=a=>a.filter(i=>i.p.cat!=='Traspaso');
 const monthName=(d,o)=>d.toLocaleDateString('es-ES',o);
@@ -674,8 +697,10 @@ function renderCal(){
   animNum(tot,bal,sgn);
   $('pIng').textContent=eur(ing);
   $('pGas').textContent=eur(gas);
-  // lo que aún queda por gastar de los topes variables (no cuenta en el balance)
-  $('pVar').textContent=eur(its.filter(i=>i.budget!=null).reduce((s,i)=>s+Math.max(0,r2(i.budget-i.spent)),0));
+  // pendiente: pagos aún sin marcar + lo que queda de los topes variables (no cuenta en el balance)
+  const pend=sIts.filter(i=>i.p.type==='g'&&i.paid===false).reduce((s,i)=>s+i.a,0)+
+    its.filter(i=>i.budget!=null).reduce((s,i)=>s+Math.max(0,r2(i.budget-i.spent)),0);
+  $('pVar').textContent=eur(pend);
 
   segSet($('bankSeg'),bf);
   const cats=flow==='g'?CATS_G:flow==='i'?CATS_I:[...new Set([...CATS_G,...CATS_I])];
@@ -703,7 +728,7 @@ function renderCal(){
   for(let d=1;d<=n;d++){
     const di=dayIts.filter(i=>i.d===d);
     const c=['d'];
-    if(di.length){c.push('has');if(di.some(i=>i.p.type==='g'))c.push('g');if(di.some(i=>i.p.type==='i'))c.push('i');if(fx)c.push('pop')}
+    if(di.length){c.push('has');if(di.some(i=>i.p.type==='g'))c.push('g');if(di.some(i=>i.p.type==='i'))c.push('i');if(fx)c.push('pop');if(di.every(i=>i.paid===false))c.push('pend')}
     if(td.getFullYear()===y&&td.getMonth()===m&&td.getDate()===d)c.push('today');
     if(selDay===d)c.push('sel');
     g.insertAdjacentHTML('beforeend',`<div class="${c.join(' ')}" data-d="${d}" style="--k:${d}">${di.length?`<small>${d}</small>${ic(di[0].p)}${di.length>1?`<span class="m">+${di.length-1}</span>`:''}`:d}</div>`);
@@ -714,7 +739,7 @@ function renderCal(){
 
   let list=dayIts,title='Próximos';
   if(selDay){list=dayIts.filter(i=>i.d===selDay);title='Día '+selDay}
-  else{const now=new Date();if(now.getFullYear()===y&&now.getMonth()===m&&!showAll)list=dayIts.filter(i=>i.d>=now.getDate());else title='Todo el mes'}
+  else{const now=new Date();if(now.getFullYear()===y&&now.getMonth()===m&&!showAll)list=dayIts.filter(i=>i.d>=now.getDate()||i.paid===false);else title='Todo el mes'}  // los pendientes de días pasados también salen
 
   // bloque "Variables del mes": entre el calendario y la lista de pagos
   const fbox=$('freeBox');
@@ -760,18 +785,37 @@ function renderCal(){
   $('lt').style.display=selDay?'none':'';
   $('list').innerHTML=list.length?list.map((i,k)=>{
     const p=i.p,dt=new Date(y,m,i.d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'});
-    return `<button class="it ${p.type} ${fx?'slide':''}" style="--k:${k}" data-id="${p.id}" data-ym="${ymKey(y,m)}"${p.isSpend?` data-par="${p.parent}"`:''}><div class="ic">${ic(p)}</div><div class="t"><b>${esc(p.name)}</b><span>${dt} · <span class="bk ${p.bank}">${BANKS[p.bank].n}</span></span></div><div class="a"><b>${p.type==='g'?'−':'+'}${eur(i.a)}</b><span>${p.isSpend?'Del tope':i.a!==p.amount?'Ajustado':FN[p.freq]}</span></div></button>`;
+    const un=i.paid===false,late=un&&i.ds<iso(new Date());
+    const sub=p.isSpend?'Del tope':un?(late?`<em class="late">Sin marcar</em>`:'Pendiente'):i.a!==p.amount?'Ajustado':FN[p.freq];
+    const ck=p.isSpend?'':`<span class="ck ${un?'':'on'}" data-ck="1" role="button" aria-label="${un?'Marcar como '+(p.type==='i'?'cobrado':'pagado'):'Desmarcar'}">${un?'':'✓'}</span>`;
+    return `<button class="it ${p.type} ${un?'pend':''} ${fx?'slide':''}" style="--k:${k}" data-id="${p.id}" data-ds="${i.ds||''}" data-ym="${ymKey(y,m)}"${p.isSpend?` data-par="${p.parent}"`:''}>${ck}<div class="ic">${ic(p)}</div><div class="t"><b>${esc(p.name)}</b><span>${dt} · <span class="bk ${p.bank}">${BANKS[p.bank].n}</span></span></div><div class="a"><b>${p.type==='g'?'−':'+'}${eur(i.a)}</b><span>${sub}</span></div></button>`;
   }).join(''):`<div class="empty"><b>🫥</b>Nada por aquí.<br>Pulsa + para añadir.</div>`;
-  document.querySelectorAll('#list .it').forEach(b=>b.onclick=()=>b.dataset.par?delSpend(b.dataset.par,b.dataset.id):openForm(b.dataset.id,b.dataset.ym));
+  document.querySelectorAll('#list .it').forEach(b=>b.onclick=ev=>{
+    if(ev.target.closest('[data-ck]')){togglePaid(b.dataset.id,b.dataset.ds);return}
+    b.dataset.par?delSpend(b.dataset.par,b.dataset.id):openForm(b.dataset.id,b.dataset.ym);
+  });
   fx=false;
+}
+
+/* ---------- marcar un pago como pagado / cobrado ---------- */
+function togglePaid(id,ds){
+  const p=data.find(x=>x.id===id);if(!p||!ds)return;
+  const val=!isPaid(p,ds);
+  const set=q=>{q.paid={...(q.paid||{}),[ds]:val}};
+  set(p);
+  // un traspaso son dos apuntes (sale y entra): se marcan juntos
+  if(p.cat==='Traspaso'){const q=data.find(x=>x!==p&&x.cat==='Traspaso'&&x.date===p.date&&x.amount===p.amount&&x.type!==p.type);if(q)set(q)}
+  save();fx=false;render();
+  toast(val?(p.type==='i'?'Cobrado ✓':'Pagado ✓'):'Vuelve a estar pendiente');
 }
 
 /* ---------- saldos a mano ---------- */
 // suma neta (ingresos − gastos) de una cuenta entre dos fechas: (desde, hasta]
-function netBetween(bank,from,to){
+// plan=false: solo lo ya pagado/cobrado · plan=true: también lo pendiente (previsión)
+function netBetween(bank,from,to,plan){
   const a=pd(from);let y=a.getFullYear(),m=a.getMonth(),net=0,guard=0;
   while((y<to.getFullYear()||(y===to.getFullYear()&&m<=to.getMonth()))&&guard++<360){
-    items(y,m,{bank}).forEach(i=>{const x=new Date(y,m,i.d);if(x>a&&x<=to)net+=i.p.type==='i'?i.a:-i.a});
+    items(y,m,{bank}).forEach(i=>{const x=new Date(y,m,i.d);if(x>a&&x<=to)net+=(i.p.type==='i'?1:-1)*(plan?i.a:cv(i))});
     m++;if(m>11){m=0;y++}
   }
   return Math.round(net*100)/100;
@@ -780,7 +824,8 @@ const today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(
 function saldoDe(bank){
   const s=saldos[bank];if(!s||typeof s.v!=='number')return null;
   const t=today0(),fin=new Date(t.getFullYear(),t.getMonth()+1,0);
-  return{ahora:Math.round((s.v+netBetween(bank,s.d,t))*100)/100,fin:Math.round((s.v+netBetween(bank,s.d,fin))*100)/100,desde:s.d};
+  // ahora = lo que has marcado como pagado/cobrado · fin de mes = además lo que está pendiente
+  return{ahora:Math.round((s.v+netBetween(bank,s.d,fin,false))*100)/100,fin:Math.round((s.v+netBetween(bank,s.d,fin,true))*100)/100,desde:s.d};
 }
 let fixBank=null;
 function openSaldo(k){
@@ -810,8 +855,8 @@ function renderRes(){
     <div class="bar"><span>Ingresos</span><div class="tr"><i class="gi" style="width:${v.ing/mx*100}%"></i></div><em>${eur(v.ing)}</em></div>
     <div class="bar"><span>Gastos</span><div class="tr"><i class="ri" style="width:${v.gas/mx*100}%"></i></div><em>${eur(v.gas)}</em></div></div>`};
   const tb=T.ing-T.gas;
-  const gf=NT(all).filter(i=>i.p.type==='g'&&i.p.kind==='f').reduce((s,i)=>s+i.a,0);
-  const gv=NT(all).filter(i=>i.p.type==='g'&&i.p.kind==='v').reduce((s,i)=>s+i.a,0);
+  const gf=NT(all).filter(i=>i.p.type==='g'&&i.p.kind==='f').reduce((s,i)=>s+cv(i),0);
+  const gv=NT(all).filter(i=>i.p.type==='g'&&i.p.kind==='v').reduce((s,i)=>s+cv(i),0);
   const months=[];
   for(let k=-5;k<=0;k++){const d=new Date(y,m+k,1),a=NT(items(d.getFullYear(),d.getMonth()));months.push({d,ing:S(a,'i'),gas:S(a,'g')})}
   const cmax=Math.max(1,...months.map(x=>Math.max(x.ing,x.gas)));
@@ -1072,8 +1117,9 @@ $('fok').onclick=()=>{
     if(isNaN(amount)||amount<=0||!date){toast('Pon el importe y la fecha');return}
     if(bankSel===bank2Sel){toast('Elige dos cuentas distintas');return}
     const id=Date.now(),a=BANKS[bankSel].n,b=BANKS[bank2Sel].n;
-    data.push({id:String(id),type:'g',kind:'v',bank:bankSel,name:'Traspaso a '+b,amount,freq:'o',date,cat:'Traspaso',icon:'🔁'});
-    data.push({id:String(id+1),type:'i',kind:'v',bank:bank2Sel,name:'Traspaso desde '+a,amount,freq:'o',date,cat:'Traspaso',icon:'🔁'});
+    const hecho=date<=iso(new Date())?{[date]:true}:{};   // un traspaso de hoy o de antes ya está hecho
+    data.push({id:String(id),type:'g',kind:'v',bank:bankSel,name:'Traspaso a '+b,amount,freq:'o',date,cat:'Traspaso',icon:'🔁',paid:{...hecho}});
+    data.push({id:String(id+1),type:'i',kind:'v',bank:bank2Sel,name:'Traspaso desde '+a,amount,freq:'o',date,cat:'Traspaso',icon:'🔁',paid:{...hecho}});
     save();$('mod').classList.remove('on');fx=true;render();toast('Traspaso apuntado ✓');return;
   }
   if(!name||isNaN(amount)||amount<0||!date){toast('Rellena nombre, importe y fecha');return}
@@ -1097,6 +1143,8 @@ $('fok').onclick=()=>{
     if(raw===''||isNaN(v))delete over[curYm];else if(v>=0)over[curYm]=Math.round(v*100)/100;
   }
   const o={id:editId||String(Date.now()),type:tSel,kind:kindSel,bank:bankSel,name,amount,freq:$('ff').value,date,cat:$('fc').value,icon:icoSel,web:cleanDomain($('fw').value),over,
+    // un gasto/ingreso de una sola vez, de hoy o de antes, ya ocurrió: nace marcado como pagado
+    paid:old?(old.paid||{}):($('ff').value==='o'&&date<=iso(new Date())?{[date]:true}:{}),
     spent:(old&&old.spent)||[],months:(kindSel==='v'&&$('ff').value==='m'&&$('fs').value)?($('fs').value==='so'?[8,9]:[10,11]):[]};
   if(editId)data=data.map(x=>x.id===editId?o:x);else data.push(o);
   localStorage.setItem(KEYB,bankSel);
@@ -1333,9 +1381,9 @@ $('mic').onclick=()=>{
 // el botón + se aparta al bajar por la página (para no tapar nada) y vuelve al subir o al parar
 (()=>{let last=scrollY,t;
   addEventListener('scroll',()=>{
-    const y=scrollY,f=$('add');
-    if(y>last+6&&y>120)f.classList.add('away');else if(y<last-6||y<=120)f.classList.remove('away');
-    last=y;clearTimeout(t);t=setTimeout(()=>f.classList.remove('away'),900);
+    const y=scrollY,fs=[$('add'),$('mic')];
+    if(y>last+6&&y>120)fs.forEach(f=>f.classList.add('away'));else if(y<last-6||y<=120)fs.forEach(f=>f.classList.remove('away'));
+    last=y;clearTimeout(t);t=setTimeout(()=>fs.forEach(f=>f.classList.remove('away')),900);
   },{passive:true});
 })();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
