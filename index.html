@@ -266,12 +266,99 @@ input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px 
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes pulse{0%{box-shadow:0 8px 24px #5b4fd866,0 0 0 0 #7c6cf055}70%{box-shadow:0 8px 24px #5b4fd866,0 0 0 16px #7c6cf000}100%{box-shadow:0 8px 24px #5b4fd866,0 0 0 0 #7c6cf000}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== REDISEÑO v20 =====
+   Ideas: menos ruido arriba, números grandes, letra y contraste más legibles,
+   tarjetas limpias, zonas táctiles de 44px, mismo estilo en las 3 pestañas. */
+:root{--mut:#a8a8b5;--line:#ffffff12}
+header{padding:8px 2px 2px}
+.ib{width:44px;height:44px;border-radius:14px;font-size:22px;flex:none}
+.hero{padding:6px 0 4px}
+.hero .lbl{font-size:14px;color:var(--mut)}
+.hero .n{font-size:54px;margin:0 0 14px;line-height:1.05}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
+.tile span{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+.tile b{font-size:15px;font-variant-numeric:tabular-nums}
+.tile.g b{color:var(--green)}.tile.r b{color:var(--red)}.tile.v b{color:#ffb340}
+.seg{margin-top:12px}
+.seg button{padding:12px 4px;font-size:14px}
+.chips{padding:12px 0 2px;align-items:center}
+.chips{gap:6px}
+.chip{padding:11px 13px;font-size:14px;min-height:44px}
+.chip.g.on{background:var(--redbg);color:#fff}
+.chip.i.on{background:var(--greenbg);color:#fff}
+.chipsep{flex:none;width:1px;height:22px;background:#ffffff22;margin:0 2px}
+.cal{margin-top:14px}
+.cal .top button{width:44px;height:44px}
+.cal .top b{font-size:19px}
+.dow{font-size:12px}
+.d{font-size:14px}
+.d.has small{font-size:10px}
+h2{font-size:19px;color:var(--txt);margin:26px 2px 12px;font-weight:800;letter-spacing:-.2px}
+.h2b{padding:10px 14px;font-size:13px;min-height:40px}
+.it{padding:13px 14px;border:1px solid var(--line);gap:14px}
+.it .t b{font-size:16px;font-weight:700}
+.it .t span{font-size:13px}
+.it .a b{font-size:17px}
+.it .a span{font-size:12px}
+.it .ic{width:46px;height:46px}
+.it.slim{padding:10px 14px;gap:12px;min-height:58px}
+.it.slim .ic{width:36px;height:36px;font-size:18px;border-radius:11px}
+.it.slim .lg{width:24px;height:24px}
+.it.slim .t b{font-size:15px;font-weight:700}
+.it.slim .a b{font-size:15px}
+.it.slim .a span{font-size:11px}
+.pb{height:6px;border-radius:6px;background:var(--card2);margin-top:7px;overflow:hidden}
+.pb i{display:block;height:100%;border-radius:6px;background:var(--green);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.pb i.warn{background:#ffb340}.pb i.over{background:var(--red)}
+.fh{margin:22px 0 4px;padding:12px 2px}
+.fh b{font-size:19px;font-weight:800}
+.fh .fr span{font-size:15px}
+.regalo button{font-size:14px;padding:13px 14px;min-height:46px}
+.empty{font-size:15px;color:var(--mut)}
+.note{font-size:13px;color:#9d9daa}
+label{font-size:13px;color:#b4b4c0;margin:14px 0 6px}
+input,select{min-height:48px}
+.sheet h3{font-size:20px;margin-bottom:8px}
+.row button{padding:16px;font-size:16px;min-height:52px}
+.more{margin-top:16px;background:var(--card2);border-radius:16px;padding:0 14px}
+.more summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;font-weight:700}
+.more summary::-webkit-details-marker{display:none}
+.more summary small{margin-left:auto;font-size:12px;color:var(--mut);font-weight:400}
+.more summary::after{content:"";width:9px;height:9px;border-right:2px solid #cfcfd8;border-bottom:2px solid #cfcfd8;transform:rotate(45deg);margin-top:-4px;flex:none;transition:transform .3s}
+.more[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.more[open]{padding-bottom:14px}
+nav button{font-size:12px;padding:9px 0 7px}
+.fab{right:max(16px,calc(50% - 244px));bottom:calc(94px + env(safe-area-inset-bottom));width:60px;height:60px}
+/* el micrófono pasa a la cabecera (así no tapa el calendario) y el + se esconde al bajar y vuelve al subir */
+header .mic{position:relative;right:auto;bottom:auto;z-index:1;border:0;box-shadow:none;background:var(--card2);color:#fff;font-size:20px}
+header .mic.hide{display:none}
+.fab.away{transform:translateY(130px) scale(.8);opacity:0;pointer-events:none}
+/* resumen y deudas */
+.saldos .sh span{font-size:14px}
+.saldos .sh b{font-size:28px}
+.srow .nm span{font-size:12px}
+.srow .nm b{font-size:16px}
+.srow button{padding:11px 14px;font-size:13px;min-height:42px}
+.srow button.cta{background:transparent;border:1px dashed #7c6cf080;color:#b4a9ff;font-weight:600}
+.bar{grid-template-columns:70px 1fr 92px;font-size:13px}
+.bank .bh>b{font-size:17px}
+.fv div{font-size:13px}
+.cm span{font-size:12px}
+.chart h3{font-size:15px}.chart h3 span{font-size:12px}
+.ahorro .arow{font-size:14px}.ahorro .arow em{font-size:12px}
+.debt::before{display:none}
+.debt .t span{font-size:13px}
+.dact button{padding:13px;font-size:14px;min-height:46px}
+.debt .q span{font-size:12px}
 </style>
 </head>
 <body>
 <header>
-  <button class="ib" id="bMenu" title="Copia de seguridad">⋯</button>
   <h1><img class="logo" src="icon-192.png" alt="">CashManager</h1>
+  <button class="ib mic" id="mic" aria-label="Añadir con la voz">🎤</button>
+  <button class="ib" id="bMenu" title="Copia de seguridad" aria-label="Menú y copia de seguridad">⋯</button>
 </header>
 
 <!-- CALENDARIO -->
@@ -279,11 +366,13 @@ input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px 
   <div class="hero">
     <div class="lbl">Balance de <span id="mesL"></span></div>
     <div class="n" id="tot">0,00 €</div>
-    <div class="pills"><span class="pill g" id="pIng"></span><span class="pill r" id="pGas"></span></div>
-    <div class="s" id="totS"></div>
+    <div class="tiles">
+      <div class="tile g"><span>↑ Entra</span><b id="pIng"></b></div>
+      <div class="tile r"><span>↓ Sale</span><b id="pGas"></b></div>
+      <div class="tile v"><span>⛽ Por gastar</span><b id="pVar"></b></div>
+    </div>
   </div>
   <div id="bankSeg"></div>
-  <div id="flowSeg"></div>
   <div class="chips" id="chips"></div>
   <div class="cal" id="cal">
     <div class="rings"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -316,7 +405,6 @@ input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px 
   <button data-t="res"><span>📊</span>Resumen</button>
   <button data-t="deu"><span>🤝</span>Deudas</button>
 </nav>
-<button class="mic" id="mic" aria-label="Añadir con la voz">🎤</button>
 <button class="fab" id="add" aria-label="Añadir">+</button>
 
 <!-- AÑADIR / EDITAR MOVIMIENTO -->
@@ -328,19 +416,21 @@ input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px 
   <div id="gKind"><label>Tipo</label><div id="sKind"></div></div>
   <div id="gName"><label>Nombre</label><input id="fn" list="names" autocomplete="off" placeholder="Netflix, gasolina, nómina…"><datalist id="names"></datalist></div>
   <div id="gTope" style="display:none"><label class="chk"><input type="checkbox" id="fTope"><span id="tTope"></span></label></div>
-  <div id="gWeb"><label>Web de la empresa (para el logo)</label>
-    <div class="webrow"><input id="fw" placeholder="spotify.com" autocapitalize="off" autocomplete="off" autocorrect="off" inputmode="url"><div class="wprev" id="wprev"></div></div>
-    <div class="note">Se rellena sola con empresas conocidas. Si en la vista previa sale un globo o algo raro, esa web no tiene logo: borra la web o escribe <b>-</b> para dejar el emoji. Para verlo, el móvil pide el icono a Google (o a DuckDuckGo si falla); solo se envía el nombre de la web.</div></div>
-  <label>Importe (€) <span id="lEst" style="color:#7c7c88"></span></label><input id="fa" type="number" inputmode="decimal" step="0.01" min="0">
-  <div id="gOver" style="display:none"><label id="lOver">Importe solo de este mes (€)</label><input id="fo" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Vacío = usa el estimado"><div class="note">Cambia solo este mes. El importe de arriba (el estimado) sigue igual para los demás meses.</div></div>
+  <label>Importe (€) <span id="lEst" style="color:#9a9aa8"></span></label><input id="fa" type="number" inputmode="decimal" step="0.01" min="0">
+  <div id="gOver" style="display:none"><label id="lOver">Importe solo de este mes (€)</label><input id="fo" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Vacío = el estimado"><div class="note">Solo cambia este mes. Los demás siguen con el estimado.</div></div>
+  <label id="lDate">Fecha</label><input id="fd" type="date">
+  <details class="more" id="more"><summary><span>Más opciones</span><small>frecuencia · categoría · logo</small></summary>
   <div id="gFreq"><label>Frecuencia</label>
   <select id="ff"><option value="m">Cada mes</option><option value="y">Cada año</option><option value="w">Cada semana</option><option value="o">Una sola vez</option></select></div>
   <div id="gSeason" style="display:none"><label>Temporada</label>
   <select id="fs"><option value="">Todo el año</option><option value="so">Solo septiembre y octubre</option><option value="nd">Solo noviembre y diciembre</option></select>
   <div class="note">Para presupuestos como los regalos: solo aparece en esos meses.</div></div>
-  <label id="lDate">Fecha</label><input id="fd" type="date">
   <div id="gCat"><label>Categoría</label><select id="fc"></select></div>
+  <div id="gWeb"><label>Web de la empresa (para el logo)</label>
+    <div class="webrow"><input id="fw" placeholder="spotify.com" autocapitalize="off" autocomplete="off" autocorrect="off" inputmode="url"><div class="wprev" id="wprev"></div></div>
+    <div class="note">Se rellena sola con empresas conocidas. Si sale un globo, escribe <b>-</b> para usar el emoji.</div></div>
   <div id="gIco"><label>Icono</label><div class="icons" id="fi"></div></div>
+  </details>
   <div class="row"><button class="no" id="fx">Cancelar</button><button class="del" id="fdel">Borrar</button><button class="ok" id="fok">Guardar</button></div>
 </div></div>
 
@@ -582,27 +672,26 @@ function renderCal(){
   const ing=S(sIts,'i'),gas=S(sIts,'g'),bal=ing-gas;
   const tot=$('tot');tot.className='n '+(bal>=0?'pos':'neg');
   animNum(tot,bal,sgn);
-  $('pIng').textContent='↑ Ingresos '+eur(ing);
-  $('pGas').textContent='↓ Gastos '+eur(gas);
-  const g2=bf==='a'?NT(items(y,m,{bank:bf,flow:'g'})):items(y,m,{bank:bf,flow:'g'});
-  const gf=g2.filter(i=>i.p.kind==='f').reduce((s,i)=>s+i.a,0);
-  const gv=g2.filter(i=>i.p.kind==='v').reduce((s,i)=>s+i.a,0);
-  $('totS').textContent='Gastos fijos '+eur(gf)+' · variables '+eur(gv);
+  $('pIng').textContent=eur(ing);
+  $('pGas').textContent=eur(gas);
+  // lo que aún queda por gastar de los topes variables (no cuenta en el balance)
+  $('pVar').textContent=eur(its.filter(i=>i.budget!=null).reduce((s,i)=>s+Math.max(0,r2(i.budget-i.spent)),0));
 
-  segSet($('bankSeg'),bf);segSet($('flowSeg'),flow);
+  segSet($('bankSeg'),bf);
   const cats=flow==='g'?CATS_G:flow==='i'?CATS_I:[...new Set([...CATS_G,...CATS_I])];
   filt='Todo'; // ya no hay botones de categoría: solo Todo, Fijos y Variables
   const ch=$('chips'),sl=ch.scrollLeft;
-  ch.innerHTML=`<button class="chip ${kf==='t'&&filt==='Todo'?'on':''}" data-a="all">Todo</button>`+
-    `<button class="chip k ${kf==='f'?'on':''}" data-a="kf">📌 Fijos</button>`+
-    `<button class="chip k ${kf==='v'?'on':''}" data-a="kv">⛽ Variables</button>`;
+  const chip=(a,cls,txt,on)=>`<button class="chip ${cls} ${on?'on':''}" data-a="${a}">${txt}</button>`;
+  ch.innerHTML=chip('all','',  'Todo',flow==='t'&&kf==='t')+chip('fg','g','Gastos',flow==='g')+chip('fi','i','Ingresos',flow==='i')+
+    '<span class="chipsep"></span>'+chip('kf','k','📌 Fijos',kf==='f')+chip('kv','k','⛽ Variables',kf==='v');
   ch.scrollLeft=sl;
   ch.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
     const a=b.dataset.a;
-    if(a==='all'){kf='t';filt='Todo'}
+    if(a==='all'){kf='t';flow='t';filt='Todo'}
+    else if(a==='fg')flow=flow==='g'?'t':'g';
+    else if(a==='fi')flow=flow==='i'?'t':'i';
     else if(a==='kf')kf=kf==='f'?'t':'f';
     else if(a==='kv')kf=kf==='v'?'t':'v';
-    else filt=filt===b.dataset.c?'Todo':b.dataset.c;
     selDay=null;fx=true;render();
   });
 
@@ -636,13 +725,16 @@ function renderCal(){
     const abierto=localStorage.getItem('pagos-variables-plegado')!=='1';
     fhtml+=`<div class="fh ${abierto?'':'closed'}" id="fhead"><b>Variables del mes (${freeIts.length})</b><span class="fr"><span class="${net<0?'neg':'pos'}">${sgn(net)}</span><i class="chev"></i></span></div><div class="fbody ${abierto?'':'closed'}"><div class="list">`+
       freeIts.map((i,k)=>{const p=i.p;
-        let big,small='';
+        let big,small='',bar='';
         if(i.budget!=null){
-          // tope: lo que te queda por gastar; si te pasas, sale en rojo con "te pasaste"
-          if(i.spent>i.budget+0.004){big=`<b>+${eur(r2(i.spent-i.budget))}</b>`;small=`<span>te pasaste · ${eur(i.spent)} de ${eur(i.budget)}</span>`}
-          else{big=`<b>−${eur(r2(i.budget-i.spent))}</b>`;small=i.spent>0?`<span>gastado ${eur(i.spent)} de ${eur(i.budget)}</span>`:(i.budget!==p.amount?`<span>est. ${eur(p.amount)}</span>`:'')}
+          // tope: barra de lo gastado y lo que queda; si te pasas, rojo con "te pasaste"
+          const pc=i.budget>0?Math.min(100,i.spent/i.budget*100):(i.spent>0?100:0);
+          const st=i.spent>i.budget+0.004?'over':pc>=85?'warn':'ok';
+          bar=`<div class="pb"><i class="${st}" style="width:${pc}%"></i></div>`;
+          if(st==='over'){big=`<b class="neg">+${eur(r2(i.spent-i.budget))}</b>`;small=`<span class="neg">te pasaste</span>`}
+          else{big=`<b>−${eur(r2(i.budget-i.spent))}</b>`;small=`<span>${i.spent>0?eur(i.spent)+' de ':'de '}${eur(i.budget)}</span>`}
         }else{big=`<b>${p.type==='g'?'−':'+'}${eur(i.a)}</b>`;small=i.a!==p.amount?`<span>est. ${eur(p.amount)}</span>`:''}
-        return `<button class="it slim ${p.type} ${fx?'slide':''}" style="--k:${k}" data-id="${p.id}" data-ym="${ymKey(y,m)}"><div class="ic">${ic(p)}</div><div class="t"><b>${esc(p.name)}<span class="tag ${p.kind}">${KN[p.kind]}</span><i class="bd ${p.bank}"></i></b></div><div class="a">${big}${small}</div></button>`}).join('')+`</div></div>`;
+        return `<button class="it slim ${p.type} ${fx?'slide':''}" style="--k:${k}" data-id="${p.id}" data-ym="${ymKey(y,m)}"><div class="ic">${ic(p)}</div><div class="t"><b>${esc(p.name)}<i class="bd ${p.bank}"></i></b>${bar}</div><div class="a">${big}${small}</div></button>`}).join('')+`</div></div>`;
   }
   // en septiembre-diciembre: invita a crear el presupuesto de regalos
   const tieneRegalos=data.some(p=>isBudget(p)&&occ(p,y,m).length&&keysOf(p.name).includes('regalo'));
@@ -668,8 +760,8 @@ function renderCal(){
   $('lt').style.display=selDay?'none':'';
   $('list').innerHTML=list.length?list.map((i,k)=>{
     const p=i.p,dt=new Date(y,m,i.d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'});
-    return `<button class="it ${p.type} ${fx?'slide':''}" style="--k:${k}" data-id="${p.id}" data-ym="${ymKey(y,m)}"${p.isSpend?` data-par="${p.parent}"`:''}><div class="ic">${ic(p)}</div><div class="t"><b>${esc(p.name)}<span class="tag ${p.kind}">${KN[p.kind]}</span></b><span>${dt} · <span class="bk ${p.bank}">${BANKS[p.bank].n}</span></span></div><div class="a"><b>${p.type==='g'?'−':'+'}${eur(i.a)}</b><span>${p.isSpend?'Gasto del tope · '+esc(p.cat):i.a!==p.amount?'Ajustado · est. '+eur(p.amount):FN[p.freq]+' · '+esc(p.cat)}</span></div></button>`;
-  }).join(''):`<div class="empty"><b>🫥</b>No hay movimientos aquí.<br>Pulsa + para añadir uno.</div>`;
+    return `<button class="it ${p.type} ${fx?'slide':''}" style="--k:${k}" data-id="${p.id}" data-ym="${ymKey(y,m)}"${p.isSpend?` data-par="${p.parent}"`:''}><div class="ic">${ic(p)}</div><div class="t"><b>${esc(p.name)}</b><span>${dt} · <span class="bk ${p.bank}">${BANKS[p.bank].n}</span></span></div><div class="a"><b>${p.type==='g'?'−':'+'}${eur(i.a)}</b><span>${p.isSpend?'Del tope':i.a!==p.amount?'Ajustado':FN[p.freq]}</span></div></button>`;
+  }).join(''):`<div class="empty"><b>🫥</b>Nada por aquí.<br>Pulsa + para añadir.</div>`;
   document.querySelectorAll('#list .it').forEach(b=>b.onclick=()=>b.dataset.par?delSpend(b.dataset.par,b.dataset.id):openForm(b.dataset.id,b.dataset.ym));
   fx=false;
 }
@@ -727,7 +819,7 @@ function renderRes(){
   const setK=['c','r','e'].filter(k=>sd[k]);
   const stot=setK.reduce((s,k)=>s+sd[k].ahora,0);
   const saldosHtml=`<div class="saldos slide"><div class="sh"><span>Saldo actual${setK.length&&setK.length<3?' (solo cuentas fijadas)':''}</span><b class="${stot<0?'neg':''}" ${setK.length?`data-num="${stot}" data-f="s"`:''}>${setK.length?sgnS(stot):'—'}</b></div>`+
-    ['c','r','e'].map(k=>{const s=sd[k];return `<div class="srow" style="--bc:${BANKS[k].col}"><span class="dot"></span><div class="nm"><b>${BANKS[k].n}</b><span>${s?'Previsto a fin de mes: '+eur(s.fin):'Sin saldo fijado'}</span></div>${s?`<div class="v ${s.ahora<0?'neg':''}">${eur(s.ahora)}</div><button data-fix="${k}">Ajustar</button>`:`<button class="cta" data-fix="${k}">Fijar saldo</button>`}</div>`}).join('')+
+    ['c','r','e'].map(k=>{const s=sd[k];return `<div class="srow" style="--bc:${BANKS[k].col}"><span class="dot"></span><div class="nm"><b>${BANKS[k].n}</b><span>${s?'A fin de mes: '+eur(s.fin):'Sin saldo fijado'}</span></div>${s?`<div class="v ${s.ahora<0?'neg':''}">${eur(s.ahora)}</div><button data-fix="${k}">Ajustar</button>`:`<button class="cta" data-fix="${k}">Fijar</button>`}</div>`}).join('')+
     `</div>`;
   // ahorro del mes: lo que no usaste de cada tope variable (solo cuando el mes ya terminó)
   const topes=all.filter(i=>i.budget!=null);
@@ -738,7 +830,7 @@ function renderRes(){
       const ahorro=r2(rows.reduce((s,x)=>s+Math.max(0,x.left),0));
       ahorroHtml=`<div class="ahorro slide" style="--k:4"><div class="ah"><span>💰 Ahorro del mes</span><b class="pos" data-num="${ahorro}" data-f="e">${eur(ahorro)}</b></div>`+
         rows.map(x=>`<div class="arow"><span class="nm">${esc(x.p.name)} <i class="bd ${x.p.bank}"></i></span><span class="av ${x.left<0?'neg':'pos'}">${x.left<0?'te pasaste '+eur(-x.left):'ahorraste '+eur(x.left)}</span><em>${eur(x.sp)} de ${eur(x.bud)}</em></div>`).join('')+
-        `<div class="note">Cuenta lo que no gastaste de cada tope variable. Solo cuenta lo que apuntaste: si un gasto no está apuntado, se ve como ahorro.</div></div>`;
+        `<div class="note">Solo cuenta lo que apuntaste: un gasto sin apuntar se ve como ahorro.</div></div>`;
     }else ahorroHtml=`<div class="ahorro soon slide" style="--k:4">💰 El ahorro de los variables aparecerá aquí cuando termine el mes.</div>`;
   }
   $('resBody').innerHTML=saldosHtml+
@@ -748,7 +840,7 @@ function renderRes(){
    `<div class="fv"><div>Gastos fijos<b>${eur(gf)}</b></div><div>Gastos variables<b>${eur(gv)}</b></div></div>`+
    `<div class="chart"><h3>Últimos 6 meses <span>🟩 ingresos · 🟥 gastos</span></h3><div class="cb">`+
    months.map((x,k)=>`<div class="cm ${k===5?'now':''}"><div class="pair"><i class="g" style="height:${x.ing/cmax*100}%;--k:${k}"></i><i class="r" style="height:${x.gas/cmax*100}%;--k:${k}"></i></div><span>${monthName(x.d,{month:'short'}).replace('.','')}</span></div>`).join('')+
-   `</div></div><div class="note" style="text-align:center">Incluye los movimientos previstos del mes (fijos y recurrentes). De los topes variables solo cuenta lo que apuntaste como pagado. Los traspasos entre cuentas cuentan en cada cuenta, pero no en el total.</div>`;
+   `</div></div><div class="note" style="text-align:center">Incluye lo previsto del mes. De los topes variables solo cuenta lo pagado. Los traspasos no cuentan en el total.</div>`;
   document.querySelectorAll('#resBody [data-num]').forEach(el=>{
     const v=parseFloat(el.dataset.num);
     animNum(el,v,el.dataset.f==='b'?sgn:el.dataset.f==='s'?sgnS:(x=>eur(Math.abs(x))));
@@ -770,7 +862,7 @@ function renderDeu(){
       <div class="q"><b>${done?'Saldada ✓':eur(r)}</b><span>de ${eur(d.amount)}</span></div></div>
       <div class="pg"><i style="width:${pc}%"></i></div>
       <div class="dact">${done?'':`<button class="pay" data-a="pay" data-id="${d.id}">Abonar</button><button class="ok2" data-a="all" data-id="${d.id}">Saldar</button>`}<button data-a="edit" data-id="${d.id}">Editar</button></div></div>`;
-  }).join(''):`<div class="empty"><b>🤝</b>No has apuntado ninguna deuda.<br>Pulsa + para añadir una.</div>`;
+  }).join(''):`<div class="empty"><b>🤝</b>Sin deudas apuntadas.<br>Pulsa + para añadir.</div>`;
   $('dList').querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{
     const d=debts.find(x=>x.id===b.dataset.id);if(!d)return;
     if(b.dataset.a==='edit')openDebt(d.id);
@@ -830,7 +922,6 @@ $('add').onclick=()=>{tab==='deu'?openDebt():openForm()};
 
 seg($('bankSeg'),[['a','Todas'],['c','Cajamar',BANKS.c.col],['r','Revolut',BANKS.r.col],['e','Efectivo',BANKS.e.col]],v=>{bf=v;selDay=null;fx=true;renderCal()});
 $('lt').onclick=()=>{showAll=!showAll;fx=true;renderCal()};
-seg($('flowSeg'),[['t','Todos'],['g','Gastos','#e5484d'],['i','Ingresos','#22a559']],v=>{flow=v;selDay=null;fx=true;renderCal()});
 
 /* ---------- formulario de movimientos ---------- */
 seg($('sType'),[['g','↓ Gasto','#e5484d'],['i','↑ Ingreso','#22a559'],['t','⇄ Traspaso','#6a5cd6']],v=>setType(v,true));
@@ -848,10 +939,9 @@ function setType(t){
   tSel=t;segSet($('sType'),t);
   $('fok').className='ok '+(t==='t'?'':t);
   const tr=t==='t';
-  ['gKind','gName','gWeb','gFreq','gCat','gIco'].forEach(id=>$(id).style.display=tr?'none':'');
+  ['gKind','gName','more'].forEach(id=>$(id).style.display=tr?'none':'');
   $('gTo').style.display=tr?'':'none';
   $('lBank').textContent=tr?'Sale de':'Cuenta';
-  $('lDate').textContent=tr?'Fecha':'Primera fecha';
   if(!tr)fillCats($('fc').value);
   if(tr&&bank2Sel===bankSel){bank2Sel=['c','r','e'].find(b=>b!==bankSel);}
   segSet($('sBank2'),bank2Sel);
@@ -889,7 +979,11 @@ function setKind(k,adjust){
   updSeason();updTope();
 }
 /* temporada: solo para variables que se repiten cada mes */
-function updSeason(){$('gSeason').style.display=(tSel==='g'&&kindSel==='v'&&$('ff').value==='m')?'':'none'}
+function updSeason(){
+  $('gSeason').style.display=(tSel==='g'&&kindSel==='v'&&$('ff').value==='m')?'':'none';
+  // la fecha significa cosas distintas si se repite o no
+  $('lDate').textContent=tSel==='t'||$('ff').value==='o'?'Fecha':'Día de pago (el primero)';
+}
 $('ff').addEventListener('change',()=>{updSeason();if($('ff').value!=='o'){topeTouched=true;$('fTope').checked=false}updTope()});
 /* tope: si el gasto nuevo se parece a un tope variable (gasolina, peajes...), se apunta ahí */
 let topeTouched=false,topeP=null;
@@ -967,6 +1061,7 @@ function openForm(id,ym){
   $('fdel').style.display=p?'':'none';
   $('fs').value=p&&p.months&&p.months.length?(p.months.includes(8)?'so':'nd'):'';
   topeTouched=false;$('fTope').checked=false;
+  $('more').open=!!p;   // al editar se ve todo; al crear, lo básico
   updSeason();updTope();
   $('mod').classList.add('on');
 }
@@ -1235,6 +1330,14 @@ $('mic').onclick=()=>{
   try{rec.start()}catch(_){rec=null;toast('No he podido activar el micrófono')}
 };
 
+// el botón + se aparta al bajar por la página (para no tapar nada) y vuelve al subir o al parar
+(()=>{let last=scrollY,t;
+  addEventListener('scroll',()=>{
+    const y=scrollY,f=$('add');
+    if(y>last+6&&y>120)f.classList.add('away');else if(y<last-6||y<=120)f.classList.remove('away');
+    last=y;clearTimeout(t);t=setTimeout(()=>f.classList.remove('away'),900);
+  },{passive:true});
+})();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
 </script>
