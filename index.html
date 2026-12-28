@@ -506,7 +506,8 @@ function items(y,m,o={}){
     if(isBudget(p)){
       // lo que queda del tope cuenta a fin de mes; lo ya gastado cuenta en su día (así no se cuenta dos veces)
       const b=budState(p,y,m);
-      if(ok(p))ds.forEach(d=>r.push({p,d,a:Math.max(0,r2(b.bud-b.spent)),spent:b.spent,budget:b.bud}));
+      // lo que queda del tope NO cuenta en balances ni saldos (a:0): solo cuenta lo que apuntas como pagado
+      if(ok(p))ds.forEach(d=>r.push({p,d,a:0,spent:b.spent,budget:b.bud}));
       b.list.forEach(s=>{const q=spendP(p,s);if(ok(q))r.push({p:q,d:+s.d.slice(8,10),a:s.a})});
       return;
     }
@@ -590,12 +591,11 @@ function renderCal(){
 
   segSet($('bankSeg'),bf);segSet($('flowSeg'),flow);
   const cats=flow==='g'?CATS_G:flow==='i'?CATS_I:[...new Set([...CATS_G,...CATS_I])];
-  if(filt!=='Todo'&&!cats.includes(filt))filt='Todo';
+  filt='Todo'; // ya no hay botones de categoría: solo Todo, Fijos y Variables
   const ch=$('chips'),sl=ch.scrollLeft;
   ch.innerHTML=`<button class="chip ${kf==='t'&&filt==='Todo'?'on':''}" data-a="all">Todo</button>`+
     `<button class="chip k ${kf==='f'?'on':''}" data-a="kf">📌 Fijos</button>`+
-    `<button class="chip k ${kf==='v'?'on':''}" data-a="kv">⛽ Variables</button>`+
-    cats.map(c=>`<button class="chip ${c===filt?'on':''}" data-c="${c}">${c}</button>`).join('');
+    `<button class="chip k ${kf==='v'?'on':''}" data-a="kv">⛽ Variables</button>`;
   ch.scrollLeft=sl;
   ch.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
     const a=b.dataset.a;
@@ -631,7 +631,8 @@ function renderCal(){
   const fbox=$('freeBox');
   let fhtml='';
   if(freeIts.length){
-    const net=freeIts.reduce((s,i)=>s+(i.p.type==='i'?i.a:-i.a),0);
+    // total del bloque = lo que queda por gastar de los topes (no entra en el balance)
+    const net=freeIts.reduce((s,i)=>s+(i.budget!=null?-Math.max(0,r2(i.budget-i.spent)):(i.p.type==='i'?i.a:-i.a)),0);
     const abierto=localStorage.getItem('pagos-variables-plegado')!=='1';
     fhtml+=`<div class="fh ${abierto?'':'closed'}" id="fhead"><b>Variables del mes (${freeIts.length})</b><span class="fr"><span class="${net<0?'neg':'pos'}">${sgn(net)}</span><i class="chev"></i></span></div><div class="fbody ${abierto?'':'closed'}"><div class="list">`+
       freeIts.map((i,k)=>{const p=i.p;
@@ -747,7 +748,7 @@ function renderRes(){
    `<div class="fv"><div>Gastos fijos<b>${eur(gf)}</b></div><div>Gastos variables<b>${eur(gv)}</b></div></div>`+
    `<div class="chart"><h3>Últimos 6 meses <span>🟩 ingresos · 🟥 gastos</span></h3><div class="cb">`+
    months.map((x,k)=>`<div class="cm ${k===5?'now':''}"><div class="pair"><i class="g" style="height:${x.ing/cmax*100}%;--k:${k}"></i><i class="r" style="height:${x.gas/cmax*100}%;--k:${k}"></i></div><span>${monthName(x.d,{month:'short'}).replace('.','')}</span></div>`).join('')+
-   `</div></div><div class="note" style="text-align:center">Incluye los movimientos previstos del mes (fijos y recurrentes). Los traspasos entre cuentas cuentan en cada cuenta, pero no en el total.</div>`;
+   `</div></div><div class="note" style="text-align:center">Incluye los movimientos previstos del mes (fijos y recurrentes). De los topes variables solo cuenta lo que apuntaste como pagado. Los traspasos entre cuentas cuentan en cada cuenta, pero no en el total.</div>`;
   document.querySelectorAll('#resBody [data-num]').forEach(el=>{
     const v=parseFloat(el.dataset.num);
     animNum(el,v,el.dataset.f==='b'?sgn:el.dataset.f==='s'?sgnS:(x=>eur(Math.abs(x))));
