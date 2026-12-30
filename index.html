@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e0e10">
+<script>try{if(localStorage.getItem('pagos-tema')==='claro'){document.documentElement.dataset.tema='claro';document.querySelector('meta[name=theme-color]').content='#f3f3f7'}}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <title>CashManager</title>
@@ -368,6 +369,55 @@ nav button{font-size:12px;padding:9px 0 7px}
 .debt .t span{font-size:13px}
 .dact button{padding:13px;font-size:14px;min-height:46px}
 .debt .q span{font-size:12px}
+
+/* ===== MODO CLARO (v24): solo se activa con data-tema="claro" ===== */
+html[data-tema=claro]{--bg:#f3f3f7;--card:#ffffff;--card2:#ebebf2;--txt:#17171a;--mut:#6b6b78;--red:#d92d33;--green:#1a8f45;--line:#00000014;color-scheme:light}
+html[data-tema=claro] body{background:radial-gradient(900px 380px at 50% -120px,#e3dfff 0,transparent 70%),var(--bg)}
+html[data-tema=claro] .ib,html[data-tema=claro] .cal .top button,html[data-tema=claro] .mnav button,html[data-tema=claro] .acct,html[data-tema=claro] .acct.on .an,html[data-tema=claro] .dact button,html[data-tema=claro] .no,html[data-tema=claro] .d.has,html[data-tema=claro] .cm.now span,html[data-tema=claro] nav button.on,html[data-tema=claro] input,html[data-tema=claro] select{color:var(--txt)}
+html[data-tema=claro] .chip,html[data-tema=claro] .h2b,html[data-tema=claro] .srow button,html[data-tema=claro] h2,html[data-tema=claro] .fh,html[data-tema=claro] .chart h3,html[data-tema=claro] .regalo button,html[data-tema=claro] .chk,html[data-tema=claro] .it.pend .t b{color:#3c3c46}
+html[data-tema=claro] .chip.on:not(.k):not(.g):not(.i){background:var(--txt);color:#fff}
+html[data-tema=claro] .chev,html[data-tema=claro] .more summary::after{border-color:#55555f}
+html[data-tema=claro] .hero .lbl,html[data-tema=claro] .note,html[data-tema=claro] label,html[data-tema=claro] .dow,html[data-tema=claro] .empty,html[data-tema=claro] .d.has small,html[data-tema=claro] .regalo .x{color:var(--mut)}
+html[data-tema=claro] .cal{box-shadow:0 8px 26px #2a2a5a1f}
+html[data-tema=claro] .rings i{box-shadow:0 3px 5px #0004}
+html[data-tema=claro] .d.has.g{background:linear-gradient(160deg,#ffe4e6,#ffd2d5);box-shadow:inset 0 0 0 1px #d92d3340}
+html[data-tema=claro] .d.has.i{background:linear-gradient(160deg,#dcf6e5,#c8efd6);box-shadow:inset 0 0 0 1px #1a8f4540}
+html[data-tema=claro] .d.has.g.i{background:linear-gradient(135deg,#ffd2d5 50%,#c8efd6 50%);box-shadow:inset 0 0 0 1px #00000022}
+html[data-tema=claro] .d.has.pend{box-shadow:inset 0 0 0 1px #00000040}
+html[data-tema=claro] .d.sel{outline-color:var(--txt)}
+html[data-tema=claro] .rhero.p{--rbg1:#d8f3e2;--rbg2:#c3ebd3}
+html[data-tema=claro] .rhero.l{--rbg1:#ffdadd;--rbg2:#ffc9cd}
+html[data-tema=claro] .dhero{background:linear-gradient(150deg,#ffdadd,#ffc9cd)}
+html[data-tema=claro] .rhero,html[data-tema=claro] .dhero{box-shadow:0 10px 26px #2a2a5a1f}
+html[data-tema=claro] .rhero .lbl,html[data-tema=claro] .dhero .lbl,html[data-tema=claro] .dhero .s{color:#00000099}
+html[data-tema=claro] .rhero .pill.g{background:#1a8f4530}html[data-tema=claro] .rhero .pill.r{background:#d92d3330}
+html[data-tema=claro] .bank,html[data-tema=claro] .saldos{border-color:#00000012;box-shadow:0 4px 16px #2a2a5a14}
+html[data-tema=claro] .arow{border-top-color:#00000012}
+html[data-tema=claro] .srow{border-top-color:#0000000f}
+html[data-tema=claro] .srow button.cta,html[data-tema=claro] .dact .ok2{color:#5a4bd6;border-color:#7c6cf080}
+html[data-tema=claro] .tag.f{background:#7c6cf01f;color:#5a4bd6}
+html[data-tema=claro] .tag.v{background:#ffb34033;color:#9a5b00}
+html[data-tema=claro] .pill.g{background:#1a8f451f}html[data-tema=claro] .pill.r{background:#d92d331f}
+html[data-tema=claro] .regalo button{border-color:#00000033}
+html[data-tema=claro] .chipsep{background:#00000022}
+html[data-tema=claro] .acct.on{background:#eeecff}
+html[data-tema=claro] .it.pend{background:#f6f6fa;border-color:#00000026}
+html[data-tema=claro] .ck{border-color:#00000040}
+html[data-tema=claro] .it .late,html[data-tema=claro] .pb i.warn{color:#b86b00}
+html[data-tema=claro] .pb i.warn{background:#ffb340}
+html[data-tema=claro] nav{background:#ffffffee;border-color:#0000001a;box-shadow:0 10px 30px #2a2a5a33}
+html[data-tema=claro] nav .ind{background:#00000012}
+html[data-tema=claro] .mic{background:#ffffffee;color:var(--txt);border-color:#00000022;box-shadow:0 6px 18px #2a2a5a33}
+html[data-tema=claro] .mic.on{background:#e5484d;color:#fff}
+html[data-tema=claro] .modal{background:#0000007a}
+html[data-tema=claro] .sheet{background:#ffffff}
+html[data-tema=claro] .grab::after{background:#00000033}
+html[data-tema=claro] input,html[data-tema=claro] select,html[data-tema=claro] .wprev,html[data-tema=claro] .icons button{border-color:#cfcfda}
+html[data-tema=claro] .icons button.on{background:#e8e4ff}
+html[data-tema=claro] .no{background:var(--card2)}
+html[data-tema=claro] .del{background:#fde4e4;color:#c62828}
+html[data-tema=claro] .seg button{color:#55555f}
+html[data-tema=claro] .seg button.on,html[data-tema=claro] .debt .av{color:#fff}
 </style>
 </head>
 <body>
@@ -381,11 +431,6 @@ nav button{font-size:12px;padding:9px 0 7px}
   <div class="hero">
     <div class="lbl">Balance real de <span id="mesL"></span></div>
     <div class="n" id="tot">0,00 €</div>
-    <div class="tiles">
-      <div class="tile g"><span>↑ Entra</span><b id="pIng"></b></div>
-      <div class="tile r"><span>↓ Sale</span><b id="pGas"></b></div>
-      <div class="tile v"><span>⏳ Pendiente</span><b id="pVar"></b></div>
-    </div>
   </div>
   <div class="accts" id="accts"></div>
   <div class="chips" id="chips"></div>
@@ -477,7 +522,9 @@ nav button{font-size:12px;padding:9px 0 7px}
 
 <!-- COPIA DE SEGURIDAD -->
 <div class="modal" id="menu"><div class="sheet">
-  <h3>Copia de seguridad</h3>
+  <h3>Apariencia</h3>
+  <div class="row"><button class="no" id="tema">☀️ Modo claro</button></div>
+  <h3 style="margin-top:18px">Copia de seguridad</h3>
   <div class="row"><button class="no" id="exp">Exportar</button><button class="no" id="imp">Importar</button></div>
   <div class="row" style="margin-top:8px"><button class="no" id="mrg">Añadir sin borrar nada</button></div>
   <div class="note">«Importar» sustituye todo lo que tienes. «Añadir sin borrar nada» suma los movimientos de un archivo a los tuyos, saltándose los que ya existen.</div>
@@ -702,12 +749,6 @@ function renderCal(){
   const ing=S(sIts,'i'),gas=S(sIts,'g'),bal=ing-gas;
   const tot=$('tot');tot.className='n '+(bal>=0?'pos':'neg');
   animNum(tot,bal,sgn);
-  $('pIng').textContent=eur(ing);
-  $('pGas').textContent=eur(gas);
-  // pendiente: pagos aún sin marcar + lo que queda de los topes variables (no cuenta en el balance)
-  const pend=sIts.filter(i=>i.p.type==='g'&&i.paid===false).reduce((s,i)=>s+i.a,0)+
-    its.filter(i=>i.budget!=null).reduce((s,i)=>s+Math.max(0,r2(i.budget-i.spent)),0);
-  $('pVar').textContent=eur(pend);
 
   // beneficio o pérdida del mes de cada cuenta (solo lo pagado); tocar una cuenta filtra todo por ella
   const mes0=items(y,m);
@@ -1199,6 +1240,19 @@ $('pok').onclick=()=>{
 };
 
 /* ---------- copia de seguridad ---------- */
+/* ---------- modo claro / oscuro ---------- */
+function pintaTema(){
+  const claro=document.documentElement.dataset.tema==='claro';
+  $('tema').textContent=claro?'🌙 Pasar a modo oscuro':'☀️ Pasar a modo claro';
+  document.querySelector('meta[name=theme-color]').content=claro?'#f3f3f7':'#0e0e10';
+}
+$('tema').onclick=()=>{
+  const claro=document.documentElement.dataset.tema!=='claro';
+  if(claro)document.documentElement.dataset.tema='claro';else delete document.documentElement.dataset.tema;
+  try{localStorage.setItem('pagos-tema',claro?'claro':'oscuro')}catch(e){}
+  pintaTema();
+};
+pintaTema();
 $('bMenu').onclick=()=>$('menu').classList.add('on');
 $('mx').onclick=()=>$('menu').classList.remove('on');
 $('exp').onclick=()=>{
