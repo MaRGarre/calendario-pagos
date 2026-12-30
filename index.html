@@ -281,6 +281,13 @@ header{padding:8px 2px 2px}
 .tile span{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
 .tile b{font-size:15px;font-variant-numeric:tabular-nums}
 .tile.g b{color:var(--green)}.tile.r b{color:var(--red)}.tile.v b{color:#ffb340}
+.accts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.acct{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 6px;color:#fff;text-align:center;min-height:66px;transition:border-color .25s,background .25s,transform .15s}
+.acct .an{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mut)}
+.acct .dot{width:9px;height:9px;border-radius:50%;background:var(--bc);box-shadow:0 0 8px var(--bc)}
+.acct b{display:block;margin-top:5px;font-size:16px;font-variant-numeric:tabular-nums}
+.acct.on{border-color:var(--bc);background:#202026;box-shadow:inset 0 0 0 1px var(--bc)}
+.acct.on .an{color:#fff;font-weight:700}
 .seg{margin-top:12px}
 .seg button{padding:12px 4px;font-size:14px}
 .chips{padding:12px 0 2px;align-items:center}
@@ -380,7 +387,7 @@ nav button{font-size:12px;padding:9px 0 7px}
       <div class="tile v"><span>⏳ Pendiente</span><b id="pVar"></b></div>
     </div>
   </div>
-  <div id="bankSeg"></div>
+  <div class="accts" id="accts"></div>
   <div class="chips" id="chips"></div>
   <div class="cal" id="cal">
     <div class="rings"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -685,7 +692,7 @@ function segSet(el,val){
 /* ---------- PESTAÑA CALENDARIO ---------- */
 function renderCal(){
   const y=cur.getFullYear(),m=cur.getMonth();
-  $('mesL').textContent=monthName(cur,{month:'long'});
+  $('mesL').textContent=monthName(cur,{month:'long'})+(bf!=='a'?' · '+BANKS[bf].n:'');
   $('mes').textContent=cap(monthName(cur,{month:'long',year:'numeric'}));
   const its=items(y,m,{bank:bf,flow,kind:kf,cat:filt});
   // los variables mensuales no tienen un día concreto: van en su propio bloque, no en el calendario
@@ -702,7 +709,12 @@ function renderCal(){
     its.filter(i=>i.budget!=null).reduce((s,i)=>s+Math.max(0,r2(i.budget-i.spent)),0);
   $('pVar').textContent=eur(pend);
 
-  segSet($('bankSeg'),bf);
+  // beneficio o pérdida del mes de cada cuenta (solo lo pagado); tocar una cuenta filtra todo por ella
+  const mes0=items(y,m);
+  $('accts').innerHTML=['c','r','e'].map(k=>{
+    const a=mes0.filter(i=>i.p.bank===k),n=r2(S(a,'i')-S(a,'g'));
+    return `<button class="acct ${bf===k?'on':''}" data-b="${k}" style="--bc:${BANKS[k].col}" aria-pressed="${bf===k}"><span class="an"><i class="dot"></i>${BANKS[k].n}</span><b class="${n>0.004?'pos':n<-0.004?'neg':''}">${sgn(n)}</b></button>`}).join('');
+  $('accts').querySelectorAll('.acct').forEach(b=>b.onclick=()=>{bf=bf===b.dataset.b?'a':b.dataset.b;selDay=null;fx=true;renderCal()});
   const cats=flow==='g'?CATS_G:flow==='i'?CATS_I:[...new Set([...CATS_G,...CATS_I])];
   filt='Todo'; // ya no hay botones de categoría: solo Todo, Fijos y Variables
   const ch=$('chips'),sl=ch.scrollLeft;
@@ -965,7 +977,6 @@ $('next').onclick=()=>flipMonth(1);
 })();
 $('add').onclick=()=>{tab==='deu'?openDebt():openForm()};
 
-seg($('bankSeg'),[['a','Todas'],['c','Cajamar',BANKS.c.col],['r','Revolut',BANKS.r.col],['e','Efectivo',BANKS.e.col]],v=>{bf=v;selDay=null;fx=true;renderCal()});
 $('lt').onclick=()=>{showAll=!showAll;fx=true;renderCal()};
 
 /* ---------- formulario de movimientos ---------- */
