@@ -490,9 +490,9 @@ nav button{font-size:12px;padding:9px 0 7px}
 <div class="toast" id="toast"></div>
 
 <script>
-const CATS_G=['Suscripciones','Móvil e internet','Seguros','Hogar','Transporte','Otros'];
+const CATS_G=['Suscripciones','Móvil e internet','Seguros','Hogar','Transporte','Estética','Otros'];
 const CATS_I=['Nómina','Ventas','Bizum','Otros'];
-const ICONS=['⛽','🛣️','📺','🎵','🎮','📱','🌐','🛡️','🚗','🏠','💡','💧','🔥','🏋️','🎓','🏥','🛒','🐶','☁️','📦','💳','🧾','💼','💰','🏦','🎁','📈','🍔'];
+const ICONS=['⛽','🛣️','📺','🎵','🎮','📱','🌐','🛡️','🚗','🏠','💡','💧','🔥','🏋️','💅','🎓','🏥','🛒','🐶','☁️','📦','💳','🧾','💼','💰','🏦','🎁','📈','🍔'];
 const BANKS={c:{n:'Cajamar',col:'#4da3ff'},r:{n:'Revolut',col:'#b388ff'},e:{n:'Efectivo',col:'#2ec4b6'}};
 const KN={f:'Fijo',v:'Variable'};
 const FN={m:'Mensual',y:'Anual',w:'Semanal',o:'Una vez'};
@@ -1345,13 +1345,15 @@ function parseVoice(raw){
   s=s.replace(/\b(en|con|por|de|a)\s+(efectivo|metálico|metalico|caja ?mar|revol[uú]t?)\b/g,' ')
      .replace(/\b(efectivo|metálico|metalico|caja ?mar|revol[uú]t?|hoy|ayer|anteayer)\b/g,' ')
      .replace(/\b(gast[eé]|ech[eé]|pagu[eé]|cobr[eé])(?=\s)/g,' ')
-     .replace(/\b(me han|me ha|eché|eche|echado|echo|he|hemos|he tenido|me|tengo|apunta|apúntame|apuntame|añade|añádeme|anota|registra|ingresa|un|una|el|la|los|las|gasto|gastos|gastado|gasté|gaste|pagado|pagué|pague|ingreso|ingresos|ingresado|cobrado|cobré|cobre|recibido|dado|pagado|de|en|con|por|a|que|mi|para)\b/g,' ');
+     // (?<=\s)…(?=\s): palabra completa entre espacios (\b falla con tildes y se comía la "a" de "peluquería")
+     .replace(/(?<=\s)(me han|me ha|eché|eche|echado|echo|he|hemos|he tenido|me|tengo|apunta|apúntame|apuntame|añade|añádeme|anota|registra|ingresa|un|una|el|la|los|las|gasto|gastos|gastado|gasté|gaste|pagado|pagué|pague|ingreso|ingresos|ingresado|cobrado|cobré|cobre|recibido|dado|pagado|de|en|con|por|a|que|mi|para)(?=\s)/g,' ');
   r.name=s.replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
   const n=r.name;
   if(/gasolin|diésel|diesel|combustible/.test(n)){r.cat='Transporte';r.icon='⛽'}
   else if(/peaje|autopista/.test(n)){r.cat='Transporte';r.icon='🛣️'}
   else if(/parking|aparcamiento|taxi|uber|metro|bus|tren/.test(n)){r.cat='Transporte';r.icon='🚗'}
   else if(/cena|comida|restaurante|merienda|café|cafe|desayuno|bar\b/.test(n))r.icon='🍔';
+  else if(/\bcera\b|depila|peluquer|barber|u[ñn]as|manicur|pedicur|est[eé]tic|masaje|facial/.test(n)){r.cat='Estética';r.icon='💅'}
   else if(/super|mercadona|compra/.test(n))r.icon='🛒';
   if(r.type==='i'){r.cat='Otros';r.icon='💰'}
   r.name=n?n.charAt(0).toUpperCase()+n.slice(1):(r.type==='i'?'Ingreso':'Gasto');
